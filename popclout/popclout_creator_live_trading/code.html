@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>POPCLOUT | @clout_king</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Be+Vietnam+Pro:wght@300;400;500;700&amp;family=Lexend:wght@300;400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "error-container": "#a70138",
+              "primary": "#ff7cf5",
+              "primary-fixed": "#ff5af9",
+              "inverse-primary": "#aa00aa",
+              "secondary-dim": "#b7e500",
+              "on-error": "#490013",
+              "inverse-on-surface": "#565555",
+              "surface-container-low": "#131313",
+              "background": "#0e0e0e",
+              "on-secondary": "#455900",
+              "tertiary-fixed-dim": "#b190ff",
+              "on-tertiary-fixed": "#1f0052",
+              "surface-container-highest": "#262626",
+              "outline-variant": "#484847",
+              "on-tertiary": "#290067",
+              "primary-fixed-dim": "#ff1cfe",
+              "on-error-container": "#ffb2b9",
+              "tertiary-fixed": "#bda1ff",
+              "surface-bright": "#2c2c2c",
+              "surface-container": "#1a1919",
+              "surface-container-high": "#201f1f",
+              "on-secondary-container": "#efffbc",
+              "surface-tint": "#ff7cf5",
+              "on-tertiary-fixed-variant": "#4700a7",
+              "error-dim": "#d73357",
+              "secondary-fixed": "#c3f400",
+              "surface-dim": "#0e0e0e",
+              "on-primary-fixed-variant": "#540054",
+              "on-surface": "#ffffff",
+              "tertiary-container": "#7000ff",
+              "on-secondary-fixed-variant": "#4e6300",
+              "secondary": "#c3f400",
+              "outline": "#767575",
+              "on-primary": "#580058",
+              "inverse-surface": "#fcf9f8",
+              "surface-variant": "#262626",
+              "on-secondary-fixed": "#354500",
+              "primary-container": "#ff5af9",
+              "secondary-fixed-dim": "#b7e500",
+              "on-primary-container": "#440044",
+              "surface": "#0e0e0e",
+              "tertiary": "#ac89ff",
+              "error": "#ff6e84",
+              "secondary-container": "#506600",
+              "on-tertiary-container": "#f8f1ff",
+              "on-primary-fixed": "#000000",
+              "on-background": "#ffffff",
+              "tertiary-dim": "#874cff",
+              "on-surface-variant": "#adaaaa"
+            },
+            fontFamily: {
+              "headline": ["Space Grotesk"],
+              "body": ["Be Vietnam Pro"],
+              "label": ["Lexend"]
+            },
+            borderRadius: {"DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>.material-symbols-outlined {
+    font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24
+    }
+.glass {
+    background: rgba(38, 38, 38, 0.6);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px)
+    }
+.noise-overlay {
+    background-image: url(https://lh3.googleusercontent.com/aida-public/AB6AXuAkONyYZ8zdo2kTPpyDPNniZLZERwdVqpOoO8Ggg6gwMhCaZ4kD4URwND6VOdaqz0ZqlJwrpqVU8SQd3Md8ifW9w6X4DKJdj38vdVj3q2JYpx3g6JH6_eNums3TR3_qhZQf95NPwoY4EeZuNrE8AxQMPNas3xSVXEZSAykzZaw8cqyvDHC39R537Bxz6uoFqkYeykTWvcFrO1Atg958mWhy5p0FSBX7QvKXDCbvX-1sXCkYm7u4qU1vyUSOKxtJ0VVNNsV2vFRCbTE);
+    opacity: 0.05
+    }
+.glow-pulse {
+    box-shadow: 0 0 20px rgba(255, 124, 245, 0.4)
+    }
+.asymmetric-border {
+    border-radius: 40% 60% 70% 30%/40% 50% 60% 50%
+    }</style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background font-body selection:bg-primary selection:text-on-primary overflow-x-hidden">
+<!-- Atmospheric Depth Blobs -->
+<div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+<div class="absolute top-[-10%] left-[-5%] w-[500px] h-[500px] bg-tertiary-container/20 rounded-full blur-[120px]"></div>
+<div class="absolute bottom-[-10%] right-[-5%] w-[600px] h-[600px] bg-primary/10 rounded-full blur-[150px]"></div>
+<div class="absolute top-[30%] right-[10%] w-[300px] h-[300px] bg-secondary/5 rounded-full blur-[100px]"></div>
+<div class="noise-overlay absolute inset-0"></div>
+</div>
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full flex justify-between items-center px-6 py-4 bg-[#0e0e0e]/80 backdrop-blur-xl z-50 shadow-[0_4px_20px_rgba(112,0,255,0.2)]">
+<div class="flex items-center gap-4">
+<div class="relative">
+<div class="w-10 h-10 rounded-full bg-surface-variant overflow-hidden border-2 border-secondary p-0.5">
+<img alt="User Profile" class="w-full h-full object-cover rounded-full" data-alt="Close up portrait of a young man with neon lighting reflections on his face and a sharp obsidian finish aesthetic" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAZU5N-_PDHzWEb1ilkB5gDFiVPbfWj8bZhVCplxUUMX9H2_sXfie5STPySST_VP75KFSLmzx2qMR9Xwk_xsd47Ix2mpi0G4vrahg5ilZ1CIUi4vqFT7CdUZbQAxALutDKjKnDArUIBy9WCHmZfm17kdF5sRT5yQ8xdMXW9ozaGafPDLmfY1vkyM8RKqbJxCzqRGPiOmIUBq59SZ7IkVSTvC6iSewtbDSWtpOgoMJaY5pN-LTZtayzY8cEie4-3uSI8JjLOj0Xu4cg"/>
+</div>
+<div class="absolute -bottom-1 -right-1 w-3 h-3 bg-secondary rounded-full animate-pulse shadow-[0_0_10px_#c3f400]"></div>
+</div>
+<h1 class="text-2xl font-black italic bg-gradient-to-r from-[#ff7cf5] to-[#7000ff] bg-clip-text text-transparent drop-shadow-[0_0_10px_rgba(255,124,245,0.5)] font-headline tracking-tighter uppercase">POPCLOUT</h1>
+</div>
+<div class="flex items-center gap-6">
+<nav class="hidden md:flex gap-8 font-label text-sm uppercase tracking-widest text-[#484847]">
+<a class="hover:text-primary transition-all duration-200" href="#">Market</a>
+<a class="hover:text-primary transition-all duration-200" href="#">Discover</a>
+<a class="text-secondary drop-shadow-[0_0_8px_#c3f400]" href="#">Profile</a>
+</nav>
+<span class="material-symbols-outlined text-primary cursor-pointer hover:scale-110 transition-transform">sensors</span>
+</div>
+</header>
+<main class="relative z-10 pt-28 pb-32 px-4 md:px-8 max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6">
+<!-- Left Column: Creator Identity & Price -->
+<div class="lg:col-span-8 flex flex-col gap-6">
+<!-- Hero Card: Asymmetric & Alive -->
+<section class="relative bg-surface-container-low rounded-lg p-8 overflow-hidden group">
+<div class="absolute top-0 right-0 p-4 rotate-12 translate-x-4 -translate-y-2">
+<span class="bg-secondary text-on-secondary px-4 py-1 rounded-full font-label text-xs font-bold uppercase tracking-tighter">MOONING ⚡</span>
+</div>
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+<div>
+<div class="flex items-center gap-4 mb-2">
+<h2 class="text-5xl md:text-7xl font-headline font-black tracking-tighter uppercase leading-none">@clout_king</h2>
+<span class="material-symbols-outlined text-primary text-4xl" style="font-variation-settings: 'FILL' 1;">verified</span>
+</div>
+<p class="font-label text-on-surface-variant flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-secondary"></span> Tier: Living Organism
+                        </p>
+</div>
+<div class="text-right">
+<div class="font-label text-xs text-outline uppercase tracking-[0.2em] mb-1">Live Valuation</div>
+<div class="text-6xl md:text-8xl font-headline font-black text-secondary tracking-tighter leading-none flex items-baseline gap-1 drop-shadow-[0_0_15px_rgba(195,244,0,0.4)]">
+<span class="text-4xl">$</span>24,500<span class="text-3xl">.00</span>
+</div>
+</div>
+</div>
+<!-- Price Chart: Trading Tension -->
+<div class="mt-12 h-48 w-full relative">
+<svg class="w-full h-full preserve-3d" viewbox="0 0 1000 200">
+<defs>
+<lineargradient id="chartGradient" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#c3f400" stop-opacity="0.4"></stop>
+<stop offset="100%" stop-color="#c3f400" stop-opacity="0"></stop>
+</lineargradient>
+</defs>
+<path d="M0,150 Q50,140 100,160 T200,120 T300,100 T400,130 T500,70 T600,90 T700,40 T800,60 T900,20 T1000,30 V200 H0 Z" fill="url(#chartGradient)"></path>
+<path d="M0,150 Q50,140 100,160 T200,120 T300,100 T400,130 T500,70 T600,90 T700,40 T800,60 T900,20 T1000,30" fill="none" stroke="#c3f400" stroke-linecap="round" stroke-width="4"></path>
+<!-- Animated Point -->
+<circle class="animate-pulse shadow-[0_0_20px_#c3f400]" cx="1000" cy="30" fill="#c3f400" r="6"></circle>
+</svg>
+<!-- Floating Labels -->
+<div class="absolute top-4 left-4 bg-surface-container-highest/80 backdrop-blur-md px-3 py-1 rounded-full text-[10px] font-label font-bold border border-outline-variant/20 -rotate-2">
+                        ALL TIME HIGH
+                    </div>
+<div class="absolute bottom-10 right-10 bg-primary/20 text-primary px-3 py-1 rounded-full text-[10px] font-label font-bold border border-primary/30 rotate-3">
+                        +42.5% VOL
+                    </div>
+</div>
+</section>
+<!-- Live Feed & Stats Bento -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+<!-- Live Trading Feed -->
+<div class="bg-surface-container-low rounded-lg p-6">
+<h3 class="font-headline font-bold text-xl mb-4 flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">dynamic_feed</span>
+                        LIVE TRADES
+                    </h3>
+<div class="space-y-3">
+<div class="flex items-center justify-between p-3 rounded-md bg-surface-container hover:bg-surface-container-high transition-colors group">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-tertiary/20 flex items-center justify-center font-label text-xs font-bold text-tertiary">JD</div>
+<div>
+<div class="text-xs font-bold">@jack_digital</div>
+<div class="text-[10px] text-outline">Bought 4.2 CLOUT</div>
+</div>
+</div>
+<div class="text-secondary font-headline font-bold text-sm animate-pulse">+0.12%</div>
+</div>
+<div class="flex items-center justify-between p-3 rounded-md bg-surface-container hover:bg-surface-container-high transition-colors">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center font-label text-xs font-bold text-primary">BM</div>
+<div>
+<div class="text-xs font-bold">@bull_market</div>
+<div class="text-[10px] text-outline">Bought 12.0 CLOUT</div>
+</div>
+</div>
+<div class="text-secondary font-headline font-bold text-sm">+0.45%</div>
+</div>
+<div class="flex items-center justify-between p-3 rounded-md bg-surface-container hover:bg-surface-container-high transition-colors">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-on-surface-variant/20 flex items-center justify-center font-label text-xs font-bold text-outline">WH</div>
+<div>
+<div class="text-xs font-bold">@whale_hunter</div>
+<div class="text-[10px] text-outline">Sold 1.5 CLOUT</div>
+</div>
+</div>
+<div class="text-error font-headline font-bold text-sm">-0.05%</div>
+</div>
+</div>
+</div>
+<!-- Bio & Stats -->
+<div class="bg-surface-container-low rounded-lg p-6 flex flex-col justify-between relative overflow-hidden">
+<div class="absolute -right-4 -bottom-4 w-24 h-24 asymmetric-border bg-primary/10 rotate-12 blur-xl"></div>
+<div>
+<h3 class="font-headline font-bold text-xl mb-4">THE ALPHA</h3>
+<p class="text-sm text-on-surface-variant leading-relaxed font-body">
+                            Dominating the digital social layer since the first block. We don't follow trends, we mutate them. CLOUT is the only currency that breathes.
+                        </p>
+</div>
+<div class="mt-6 flex gap-4">
+<div class="flex-1 bg-surface-container-highest p-3 rounded-md border-l-2 border-secondary">
+<div class="text-[10px] uppercase font-label text-outline tracking-wider">Holders</div>
+<div class="text-xl font-headline font-black">1.4K</div>
+</div>
+<div class="flex-1 bg-surface-container-highest p-3 rounded-md border-l-2 border-primary">
+<div class="text-[10px] uppercase font-label text-outline tracking-wider">Market Cap</div>
+<div class="text-xl font-headline font-black">$3.2M</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Column: Trading Panel -->
+<aside class="lg:col-span-4 flex flex-col gap-6">
+<!-- Buy/Sell Panel -->
+<div class="glass rounded-lg p-8 sticky top-28 border border-white/5 shadow-2xl">
+<div class="flex gap-2 mb-8 p-1 bg-surface-container-lowest rounded-full">
+<button class="flex-1 py-3 rounded-full font-label font-bold text-xs uppercase tracking-widest bg-secondary text-on-secondary shadow-[0_0_20px_rgba(195,244,0,0.3)] transition-all active:scale-95">Buy</button>
+<button class="flex-1 py-3 rounded-full font-label font-bold text-xs uppercase tracking-widest text-outline hover:text-on-surface transition-all">Sell</button>
+</div>
+<div class="space-y-6">
+<div>
+<div class="flex justify-between items-center mb-2 px-1">
+<label class="font-label text-[10px] uppercase text-outline tracking-widest">Amount to invest</label>
+<span class="font-label text-[10px] text-secondary">Balance: $12,400</span>
+</div>
+<div class="relative group">
+<input class="w-full bg-surface-container text-2xl font-headline font-bold border-none rounded-md px-4 py-4 focus:ring-2 focus:ring-primary transition-all placeholder:text-outline-variant" placeholder="0.00" type="number"/>
+<span class="absolute right-4 top-1/2 -translate-y-1/2 font-headline font-bold text-outline">USD</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest rounded-md p-4 space-y-2">
+<div class="flex justify-between text-[10px] font-label uppercase">
+<span class="text-outline">You get</span>
+<span class="text-on-surface">~ 0.512 CLOUT</span>
+</div>
+<div class="flex justify-between text-[10px] font-label uppercase">
+<span class="text-outline">Price Impact</span>
+<span class="text-secondary">&lt; 0.01%</span>
+</div>
+<div class="flex justify-between text-[10px] font-label uppercase">
+<span class="text-outline">Network Fee</span>
+<span class="text-on-surface">$2.40</span>
+</div>
+</div>
+<button class="w-full bg-gradient-to-r from-primary to-primary-container py-5 rounded-md font-headline font-black text-xl uppercase tracking-tighter text-on-primary shadow-[0_0_30px_rgba(255,124,245,0.4)] hover:shadow-[0_0_50px_rgba(255,124,245,0.6)] hover:scale-[1.02] active:scale-95 transition-all duration-200 group">
+                        Confirm Purchase
+                    </button>
+</div>
+<div class="mt-8 pt-8 border-t border-outline-variant/20">
+<div class="flex items-center gap-4">
+<div class="flex -space-x-3">
+<img alt="Avatar" class="w-8 h-8 rounded-full border-2 border-background" data-alt="Portrait of a person with stylish glasses and futuristic neon hair highlight" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCkV3bw-ejQgHCOTIPIA8HWf8pJ1GKUXnfCWlx-iOuyROaka8U89xBqvi4fczul-xfdBHt0r-sKGcWGvhcJYFNHIW8O2xSZzS0pvwk98YMoBgTP6QryWrL0FBNkZvedteMZQbOg1n7LG4iCToZqD70nFEijUqyAFLxBIKuXiYu-aoumI1NfmmviK-nkD-ui-pZXxxxy8wwVNmQaIP7Whgib8wZ0x1NJ_10r8SjQLqsPr-C7zGeX57LrCfwBnWizaBKmorhrctyh7hk"/>
+<img alt="Avatar" class="w-8 h-8 rounded-full border-2 border-background" data-alt="Cool modern woman with street style fashion and cyan lighting accents" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDXVVXxyw8h95oNTPtPo5PB0838mrQF31SX7qp5l4K6YRDnFB4lI90q7d2xZEyE_GXj5_cF8oc5rBaqnWoH2P-8bQVVLK31qlL1NWfVhTGqoGbNmEcw3iSQX2NVApEPZdw11gTVWS0Y5on52KXhVJyj3tfLIepDdDkmkeL0Mtemyh7tktL60gXsKSFtjJxQBvJ_nHVgRL0oT0H6h_h6wO4xh3AuLAhbFy8DtstKct0FSY0qQCb6eAbpi5oxzhZkv8XEHPNJuBCypfI"/>
+<div class="w-8 h-8 rounded-full bg-surface-variant flex items-center justify-center text-[10px] font-bold border-2 border-background">+8</div>
+</div>
+<div class="text-[10px] font-label text-outline leading-tight">
+<span class="text-on-surface font-bold">@vibe_check</span> and 1.2k others are watching this asset
+                        </div>
+</div>
+</div>
+</div>
+<!-- Promotion Card -->
+<div class="relative bg-tertiary-container rounded-lg p-6 overflow-hidden group cursor-pointer active:scale-95 transition-transform">
+<div class="absolute top-0 right-0 opacity-10 scale-150 rotate-12 transition-transform group-hover:rotate-45">
+<span class="material-symbols-outlined text-9xl">rocket_launch</span>
+</div>
+<h4 class="font-headline font-black text-2xl text-on-tertiary-container mb-2 leading-none uppercase tracking-tighter">Stake &amp; Multiply</h4>
+<p class="text-xs text-on-tertiary-container/80 font-label mb-4">Earn up to 24% APY by locking your creator tokens.</p>
+<div class="inline-flex items-center gap-2 text-on-tertiary-container font-headline font-bold uppercase text-sm">
+                    Explore Vaults <span class="material-symbols-outlined">arrow_forward</span>
+</div>
+</div>
+</aside>
+</main>
+<!-- NavigationDrawer (Mobile Focus) -->
+<div class="hidden">
+<!-- Drawer logic handled by CSS/Visibility if needed, normally hidden on desktop -->
+</div>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center h-20 px-4 pb-safe bg-[#131313]/90 backdrop-blur-2xl md:hidden rounded-t-[3rem] border-t border-[#484847]/20 shadow-[0_-10px_40px_rgba(255,124,245,0.15)]">
+<a class="flex flex-col items-center justify-center text-[#484847] hover:scale-110 transition-transform duration-300" href="#">
+<span class="material-symbols-outlined" data-icon="home">home</span>
+</a>
+<a class="flex flex-col items-center justify-center text-[#484847] hover:scale-110 transition-transform duration-300" href="#">
+<span class="material-symbols-outlined" data-icon="trending_up">trending_up</span>
+</a>
+<a class="flex flex-col items-center justify-center text-[#ff7cf5] drop-shadow-[0_0_15px_rgba(255,124,245,0.8)] scale-125" href="#">
+<span class="material-symbols-outlined" data-icon="add_circle" style="font-variation-settings: 'FILL' 1;">add_circle</span>
+</a>
+<a class="flex flex-col items-center justify-center text-[#484847] hover:scale-110 transition-transform duration-300" href="#">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</a>
+<a class="flex flex-col items-center justify-center text-[#484847] hover:scale-110 transition-transform duration-300" href="#">
+<span class="material-symbols-outlined" data-icon="account_balance_wallet">account_balance_wallet</span>
+</a>
+</nav>
+<!-- Floating UI Decoration: Liquid Blob -->
+<div class="fixed top-1/4 -left-20 w-40 h-40 asymmetric-border bg-primary/5 blur-3xl pointer-events-none"></div>
+<div class="fixed bottom-1/3 -right-20 w-60 h-60 asymmetric-border bg-secondary/5 blur-3xl pointer-events-none"></div>
+</body></html>

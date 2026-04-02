@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@700;800;900&amp;family=Inter:wght@400;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "on-secondary-fixed-variant": "#452dd8",
+              "inverse-on-surface": "#565554",
+              "primary-fixed-dim": "#ff5192",
+              "inverse-surface": "#fcf8f8",
+              "on-tertiary": "#4f6700",
+              "outline-variant": "#494847",
+              "on-error": "#490013",
+              "error-dim": "#d73357",
+              "surface-tint": "#ff89ad",
+              "error": "#ff6e84",
+              "surface-container-low": "#131313",
+              "surface-dim": "#0e0e0e",
+              "tertiary-container": "#c5fe00",
+              "on-primary-container": "#4c0022",
+              "on-tertiary-container": "#485e00",
+              "surface": "#0e0e0e",
+              "primary": "#ff89ad",
+              "inverse-primary": "#bb005e",
+              "surface-container": "#1a1919",
+              "on-surface": "#ffffff",
+              "surface-variant": "#262626",
+              "secondary-fixed-dim": "#c2bdff",
+              "on-error-container": "#ffb2b9",
+              "outline": "#777575",
+              "tertiary-fixed-dim": "#b9ef00",
+              "on-primary-fixed-variant": "#5d002c",
+              "error-container": "#a70138",
+              "tertiary": "#f3ffcd",
+              "primary-dim": "#ff6a9d",
+              "surface-bright": "#2c2c2c",
+              "tertiary-dim": "#b9ef00",
+              "on-secondary": "#180074",
+              "primary-fixed": "#ff70a0",
+              "on-secondary-fixed": "#2800ac",
+              "secondary-container": "#3a1ccf",
+              "on-background": "#ffffff",
+              "on-primary": "#62002e",
+              "secondary": "#9990ff",
+              "on-tertiary-fixed-variant": "#506900",
+              "on-secondary-container": "#d0cbff",
+              "primary-container": "#ff70a0",
+              "on-tertiary-fixed": "#384b00",
+              "secondary-dim": "#6b5afd",
+              "secondary-fixed": "#d1ccff",
+              "on-surface-variant": "#adaaaa",
+              "surface-container-highest": "#262626",
+              "on-primary-fixed": "#000000",
+              "tertiary-fixed": "#c5fe00",
+              "surface-container-lowest": "#000000",
+              "surface-container-high": "#201f1f",
+              "background": "#0e0e0e"
+            },
+            fontFamily: {
+              "headline": ["Epilogue"],
+              "body": ["Inter"],
+              "label": ["Inter"]
+            },
+            borderRadius: {"DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+      .material-symbols-outlined {
+        font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      }
+      .liquid-glass {
+        background: rgba(38, 38, 38, 0.6);
+        backdrop-filter: blur(20px);
+      }
+      .neon-glow-pink {
+        box-shadow: 0 0 20px rgba(255, 81, 146, 0.3);
+      }
+      .neon-glow-purple {
+        box-shadow: 0 0 40px rgba(153, 144, 255, 0.2);
+      }
+      .squish:active {
+        transform: scale(0.95);
+        transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background font-body selection:bg-tertiary selection:text-black">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-6 h-20 bg-surface/60 backdrop-blur-xl dark:bg-black/60 shadow-[0_0_20px_rgba(153,144,255,0.15)]">
+<div class="flex items-center gap-4">
+<div class="relative group cursor-pointer hover:scale-105 transition-transform duration-200">
+<img class="w-10 h-10 rounded-full border-2 border-tertiary-fixed" data-alt="user profile with neon lime online indicator" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBitsEo2H817dKpc3tCGYAvIwEI01uNquwkcevE3HFMIvon0tFAO96dugXMlUjkb8-bNH-vxdOg_wUWIRbqtXNeVuAiZ47SY9cLpc9eqFpoIiZ3LB_krh8EvputX9Cm8UXs8FIg1s_8vzaBE8pzbwfnsdW6iwfKLywOWTKHvryV33SWN9mDRzXZZTuiMA-zZ4H87lqhfTF4K_T8-DCLbXFvSp2jNLQEyqgwiHcz4vjuTvuW7O9z7DYBMfSN8WE-FHAvsw_4P4bWtS0"/>
+<div class="absolute bottom-0 right-0 w-3 h-3 bg-tertiary-fixed rounded-full border-2 border-black"></div>
+</div>
+<h1 class="text-2xl font-black text-pink-500 dark:text-pink-400 italic font-headline tracking-tighter uppercase">POPCLOUT</h1>
+</div>
+<div class="flex items-center gap-6">
+<nav class="hidden md:flex gap-8 items-center font-headline font-black text-sm tracking-widest">
+<a class="text-pink-500 hover:scale-105 transition-transform" href="#">EXPLORE</a>
+<a class="text-white hover:text-pink-400 hover:scale-105 transition-transform" href="#">MARKET</a>
+<a class="text-white hover:text-pink-400 hover:scale-105 transition-transform" href="#">DROPS</a>
+</nav>
+<button class="material-symbols-outlined text-pink-400 dark:text-pink-300 text-2xl hover:scale-105 transition-transform squish" data-icon="search">search</button>
+</div>
+</header>
+<main class="pt-32 pb-40 px-6 max-w-7xl mx-auto">
+<!-- Hero Search Section -->
+<section class="mb-20 text-center relative">
+<!-- Decorative Blobs -->
+<div class="absolute -top-20 -left-20 w-64 h-64 bg-secondary/10 blur-[100px] rounded-full -z-10"></div>
+<div class="absolute top-0 -right-20 w-80 h-80 bg-primary/10 blur-[120px] rounded-full -z-10"></div>
+<h2 class="font-headline font-black text-6xl md:text-8xl mb-8 tracking-tighter leading-none">
+                FIND YOUR <span class="text-primary italic">ALPHA</span>
+</h2>
+<div class="max-w-3xl mx-auto relative group">
+<div class="absolute -inset-1 bg-gradient-to-r from-primary via-secondary to-tertiary-fixed rounded-full blur opacity-30 group-hover:opacity-60 transition duration-1000 group-hover:duration-200"></div>
+<div class="relative bg-surface-container rounded-full h-20 flex items-center px-8 border border-outline-variant/20 shadow-2xl">
+<span class="material-symbols-outlined text-on-surface-variant mr-4 text-3xl" data-icon="search">search</span>
+<input class="bg-transparent border-none focus:ring-0 w-full text-xl font-medium placeholder:text-on-surface-variant/50" placeholder="Search creators, labels, or vibes..." type="text"/>
+<button class="bg-gradient-to-r from-primary to-secondary text-black font-headline font-black px-6 py-3 rounded-full hover:scale-105 transition-transform squish">GO</button>
+</div>
+</div>
+<!-- Filter Chips -->
+<div class="flex flex-wrap justify-center gap-3 mt-10">
+<button class="px-6 py-2 rounded-full bg-primary text-black font-headline font-extrabold text-sm uppercase tracking-wider squish">All Stars</button>
+<button class="px-6 py-2 rounded-full bg-surface-container-high border border-outline-variant/30 text-on-surface hover:border-secondary transition-colors font-headline font-extrabold text-sm uppercase tracking-wider squish">Trending</button>
+<button class="px-6 py-2 rounded-full bg-surface-container-high border border-outline-variant/30 text-on-surface hover:border-secondary transition-colors font-headline font-extrabold text-sm uppercase tracking-wider squish">Music</button>
+<button class="px-6 py-2 rounded-full bg-surface-container-high border border-outline-variant/30 text-on-surface hover:border-secondary transition-colors font-headline font-extrabold text-sm uppercase tracking-wider squish">Gaming</button>
+<button class="px-6 py-2 rounded-full bg-surface-container-high border border-outline-variant/30 text-on-surface hover:border-secondary transition-colors font-headline font-extrabold text-sm uppercase tracking-wider squish">Lifestyle</button>
+</div>
+</section>
+<!-- Creator Grid (Bento/Asymmetric Layout) -->
+<section class="grid grid-cols-1 md:grid-cols-4 gap-6">
+<!-- Large Card -->
+<div class="md:col-span-2 md:row-span-2 bg-surface-container-low rounded-lg overflow-hidden relative group border border-outline-variant/10 shadow-2xl">
+<div class="absolute top-4 right-4 z-10 bg-tertiary-fixed text-black px-4 py-1 rounded-full font-headline font-black text-xs uppercase tracking-tighter">HOT NOW</div>
+<div class="h-full w-full">
+<img class="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-700 scale-105 group-hover:scale-100" data-alt="High energy fashion editorial neon lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCMoP1nIqMbJCBCWiJ1AIXyimrIK2U5S3Ry3ohLvQJpsD9WJkP_KbDciAfgu9J6jpoi21hQKAcfGdYsF_QaW27jNabVSPGP8nQFfVNpNey7_e6c-ZKpi57WjPJ_oUzZU0cNuLjz08JMKnV9TVsIt1CXNfUL0OZeiKrLJYZDMr2Siba5vDAjxJaspM3GdTuNaCE_J4Ep1WsdX6SRhlsPomOHyQU-9_AJRIdBauebspVEWw_2vH4nWR_9Bhqj-SItkqhCKOHNdBo9FPs"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent"></div>
+<div class="absolute bottom-0 left-0 p-8 w-full">
+<h3 class="font-headline font-black text-5xl text-white mb-2 leading-none uppercase">LUNA<br/>VOX</h3>
+<div class="flex items-center justify-between">
+<div class="flex flex-col">
+<span class="text-on-surface-variant text-xs font-bold uppercase tracking-widest">Floor Price</span>
+<span class="text-3xl font-headline font-black text-primary">12.4 CLOUT</span>
+</div>
+<div class="text-right">
+<span class="text-tertiary-fixed font-headline font-black text-2xl">+42.8%</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Standard Cards -->
+<div class="bg-surface-container rounded-lg p-6 border border-outline-variant/10 hover:shadow-[0_0_30px_rgba(255,137,173,0.15)] transition-all group squish">
+<div class="w-16 h-16 rounded-full overflow-hidden mb-6 border-2 border-secondary p-1">
+<img class="w-full h-full rounded-full object-cover" data-alt="creator profile avatar colorful" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBSplrOp2OQz1NhjgXVUOVegKzF1jals06dW9Ay2v7jMj61NlR86S7YvAShf2zIzEfAuGCFCnYzL1ZlsOYJHfEuCbr-pOF4s8v624a1DIU3Ffn1_cPmp2Cv_r8pbHnEbkCd9mcsp-qV_uz_RA0Z6PxmEJPE76ipNoapUhMqJSUMLHyQHkjXc5aUha3x6HzHJa5L5demHP8yD2zPUs6D236DSutYwVEF7IdRhbM5CyirgJrCcndVfYOzp6FwELfCJ3rCyjx5NdPzgA8"/>
+</div>
+<h4 class="font-headline font-black text-2xl text-white mb-1 uppercase">ZENO_FLOW</h4>
+<p class="text-on-surface-variant font-bold text-xs uppercase mb-6 tracking-widest">Cyber-Athlete</p>
+<div class="flex justify-between items-end">
+<div>
+<span class="block text-[10px] text-on-surface-variant font-black uppercase">Price</span>
+<span class="text-xl font-headline font-black">4.2 <span class="text-secondary">CLT</span></span>
+</div>
+<span class="text-tertiary-fixed font-headline font-black">+12.4%</span>
+</div>
+</div>
+<div class="bg-surface-container rounded-lg p-6 border border-outline-variant/10 hover:shadow-[0_0_30px_rgba(153,144,255,0.15)] transition-all group squish">
+<div class="w-16 h-16 rounded-full overflow-hidden mb-6 border-2 border-primary p-1">
+<img class="w-full h-full rounded-full object-cover" data-alt="creator profile avatar neon" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCge2IIj0sDR_QQ5pId6Yr-maA4ao2VyI1pCjpLUCPRPVJcBxGqssJfcWsfsi6CntWc8O6ifuuCTLkvqqc0jqobYeQGaaNw0T-lSjaf39TbU9fJtZNGfwxRniCH6E6CzVNELB_p8GGemoNK0Wz_lpLOo8R7pGHGajecdeXoIsyXI_3H64mNw0y3HP63h41Kt6W7lVYGslBx4MMLvcVTY_u0GZxW7kaMCrW34VkkUkRPMgIFUqpnlhdKSM3CdZCg9hUqsHszwVwpTVo"/>
+</div>
+<h4 class="font-headline font-black text-2xl text-white mb-1 uppercase">MINT_QUEEN</h4>
+<p class="text-on-surface-variant font-bold text-xs uppercase mb-6 tracking-widest">Visual Artist</p>
+<div class="flex justify-between items-end">
+<div>
+<span class="block text-[10px] text-on-surface-variant font-black uppercase">Price</span>
+<span class="text-xl font-headline font-black">8.9 <span class="text-primary">CLT</span></span>
+</div>
+<span class="text-error font-headline font-black">-2.1%</span>
+</div>
+</div>
+<!-- Wide Card -->
+<div class="md:col-span-2 bg-gradient-to-br from-secondary/20 to-surface-container-high rounded-lg p-8 border border-secondary/20 relative overflow-hidden group hover:shadow-2xl transition-all">
+<div class="flex justify-between relative z-10">
+<div>
+<h4 class="font-headline font-black text-3xl mb-2 text-white uppercase italic">Community Pick</h4>
+<p class="text-on-surface-variant max-w-xs mb-8">Voted as the most promising launch of the week by the Clout DAO.</p>
+<div class="flex items-center gap-4">
+<img class="w-12 h-12 rounded-full border-2 border-white" data-alt="dao creator avatar" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDId0H7WClo47tnTKhO77MxIxgegbLHIoepqmeLnvXBbODw9A3IyJRvqJDCf8uUgRJFhnnLXMBYieE7I-PmQyKW0hNhDhNfOe_Aixi0HMH70Nfdog2jI09JW1S-mmUrVyTvriCrhqj1AlI1fddmtueqPMVR69KKUsWpVF1LOS4sOM8Wih4p5RQRYmtiTHdZ3dyYvGgQY2mUOxpNNeS-fzsF-XPa8qgy20K0lzQVEtL7lEo9PDBB9VQ86r6SoD-l_5q2VSow0lMyuZk"/>
+<div>
+<span class="block font-headline font-black text-xl">RAVEN_X</span>
+<span class="text-tertiary-fixed text-xs font-bold uppercase">15.2k Members</span>
+</div>
+</div>
+</div>
+<div class="text-right">
+<div class="bg-black/50 backdrop-blur-md p-4 rounded-xl border border-white/10">
+<span class="block text-[10px] text-on-surface-variant font-black uppercase mb-1">Current Volume</span>
+<span class="text-3xl font-headline font-black text-primary">2.4M</span>
+</div>
+</div>
+</div>
+<!-- Abstract Shape -->
+<div class="absolute -bottom-10 -right-10 w-40 h-40 bg-secondary blur-3xl rounded-full opacity-20 group-hover:opacity-40 transition-opacity"></div>
+</div>
+<!-- Small Interactive Cards -->
+<div class="bg-surface-container-high rounded-lg p-6 border border-outline-variant/10 hover:-translate-y-2 transition-transform duration-300">
+<div class="flex justify-between items-start mb-6">
+<span class="material-symbols-outlined text-tertiary-fixed text-3xl" data-icon="trending_up">trending_up</span>
+<span class="text-xs bg-black px-2 py-1 rounded font-black text-on-surface-variant">NEW</span>
+</div>
+<h4 class="font-headline font-black text-xl text-white mb-4 uppercase">DRIP_DAO</h4>
+<div class="h-1 bg-surface-variant rounded-full overflow-hidden">
+<div class="h-full bg-tertiary-fixed w-3/4"></div>
+</div>
+<div class="flex justify-between mt-2">
+<span class="text-[10px] font-bold text-on-surface-variant">FUNDING</span>
+<span class="text-[10px] font-bold text-tertiary-fixed">75%</span>
+</div>
+</div>
+<div class="bg-surface-container-high rounded-lg p-6 border border-outline-variant/10 hover:-translate-y-2 transition-transform duration-300">
+<div class="flex justify-between items-start mb-6">
+<span class="material-symbols-outlined text-primary text-3xl" data-icon="token" style="font-variation-settings: 'FILL' 1;">token</span>
+<span class="text-xs bg-black px-2 py-1 rounded font-black text-on-surface-variant">LIVE</span>
+</div>
+<h4 class="font-headline font-black text-xl text-white mb-4 uppercase">BEAT_BOY</h4>
+<div class="flex items-center gap-2">
+<div class="flex -space-x-3">
+<img class="w-8 h-8 rounded-full border-2 border-black" data-alt="investor 1" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD1RF1B1kG1Ejmy5s5o-F-t__OEasJEJeIWvjXTzrEU4uADPdkNA-GVaUSBLZvj6-2wq_s5krDb25O-XzSugVHaFn-Jo12Rk7iU74D255KUnhDw82LCt3nMKPqmWRQ2Jg3Gi-68ySDUqxSI1GIAFWf7-OfzWT7njv0nWRZlYQZThl5DVmL0pE-dfeWQDyQJ4Gsqb0tzO6mjlDcrh7RA3VmPUOFfSMIAhH7Za_60cLYDNX8e_lh37Dz0wjHU3ilWCMVOyhlISgpsdJE"/>
+<img class="w-8 h-8 rounded-full border-2 border-black" data-alt="investor 2" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDSbkbi3HEt-OcIh9SNn2EzTcx2ozoooICDMURDnVC-B1UymbJsq9uNLWBtqABnwcOeaZvZzTXvoJ3_pTek9X0KI3Q3E-feOua9VDc667Uh19DcxSQMoeD7ycLyQI-lPfcZit8t8XWmnnBDKpuQfx_KhHseuQ9MAo2Mz_z6ddQdjRiSWxi8TLyYp_qef5Z7iJixrnB7DbeM4ZCBNrggZFXN-1O7PYdv9If9a2bRKLY4zwk6MGpftrcuQuv_YQ3QXuUE6yUOfrAE5WI"/>
+<div class="w-8 h-8 rounded-full bg-surface-variant border-2 border-black flex items-center justify-center text-[8px] font-black">+42</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center pb-4 bg-neutral-900/80 backdrop-blur-lg h-24">
+<div class="flex items-center justify-around w-full max-w-lg mx-6 mb-8 bg-neutral-900/50 rounded-full h-20 shadow-[0_0_40px_rgba(153,144,255,0.2)]">
+<a class="flex items-center justify-center text-gray-400 w-14 h-14 hover:text-lime-400 transition-colors squish" data-active="false" href="#">
+<span class="material-symbols-outlined text-2xl" data-icon="home">home</span>
+</a>
+<a class="flex items-center justify-center bg-gradient-to-tr from-pink-500 to-purple-500 shadow-[0_0_15px_#ff5192] rounded-full w-14 h-14 text-black squish" data-active="true" href="#">
+<span class="material-symbols-outlined text-2xl" data-icon="explore">explore</span>
+</a>
+<a class="flex items-center justify-center text-gray-400 w-14 h-14 hover:text-lime-400 transition-colors squish" data-active="false" href="#">
+<span class="material-symbols-outlined text-2xl" data-icon="account_balance_wallet">account_balance_wallet</span>
+</a>
+<a class="flex items-center justify-center text-gray-400 w-14 h-14 hover:text-lime-400 transition-colors squish" data-active="false" href="#">
+<span class="material-symbols-outlined text-2xl" data-icon="notifications">notifications</span>
+</a>
+</div>
+</nav>
+<!-- FAB (Suppressed on Explore as per logic, but adding a "Create" trigger if contextually needed) -->
+<!-- Suppressing per "Shell Visibility & Relevance" rule as this is a browsing page, but the design asked for "Playful interactions" -->
+</body></html>

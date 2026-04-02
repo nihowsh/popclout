@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@700;800;900&amp;family=Inter:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "on-primary": "#62002e",
+              "on-primary-fixed-variant": "#5d002c",
+              "on-secondary": "#180074",
+              "on-primary-container": "#4c0022",
+              "surface-container-high": "#201f1f",
+              "surface-container-low": "#131313",
+              "on-tertiary-fixed-variant": "#506900",
+              "background": "#0e0e0e",
+              "primary-container": "#ff70a0",
+              "on-secondary-fixed-variant": "#452dd8",
+              "secondary-fixed-dim": "#c2bdff",
+              "surface-container": "#1a1919",
+              "on-tertiary-container": "#485e00",
+              "tertiary-fixed-dim": "#b9ef00",
+              "surface-dim": "#0e0e0e",
+              "outline-variant": "#494847",
+              "on-error": "#490013",
+              "on-tertiary-fixed": "#384b00",
+              "tertiary": "#f3ffcd",
+              "primary-fixed-dim": "#ff5192",
+              "surface-variant": "#262626",
+              "surface-container-lowest": "#000000",
+              "primary-fixed": "#ff70a0",
+              "inverse-on-surface": "#565554",
+              "tertiary-container": "#c5fe00",
+              "surface-container-highest": "#262626",
+              "surface-tint": "#ff89ad",
+              "surface-bright": "#2c2c2c",
+              "secondary": "#9990ff",
+              "on-error-container": "#ffb2b9",
+              "error-dim": "#d73357",
+              "error": "#ff6e84",
+              "on-secondary-container": "#d0cbff",
+              "on-secondary-fixed": "#2800ac",
+              "on-primary-fixed": "#000000",
+              "error-container": "#a70138",
+              "on-tertiary": "#4f6700",
+              "inverse-surface": "#fcf8f8",
+              "tertiary-dim": "#b9ef00",
+              "inverse-primary": "#bb005e",
+              "on-surface": "#ffffff",
+              "secondary-fixed": "#d1ccff",
+              "surface": "#0e0e0e",
+              "secondary-dim": "#6b5afd",
+              "primary": "#ff89ad",
+              "on-surface-variant": "#adaaaa",
+              "outline": "#777575",
+              "secondary-container": "#3a1ccf",
+              "primary-dim": "#ff6a9d",
+              "on-background": "#ffffff",
+              "tertiary-fixed": "#c5fe00"
+            },
+            fontFamily: {
+              "headline": ["Epilogue"],
+              "body": ["Inter"],
+              "label": ["Inter"]
+            },
+            borderRadius: {"DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+      .material-symbols-outlined {
+        font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      }
+      .liquid-gradient {
+        background: linear-gradient(135deg, #ff89ad 0%, #9990ff 50%, #0e0e0e 100%);
+      }
+      .neon-glow-primary {
+        box-shadow: 0 0 20px rgba(255, 137, 173, 0.3);
+      }
+      .neon-glow-tertiary {
+        box-shadow: 0 0 20px rgba(197, 254, 0, 0.4);
+      }
+      .asymmetric-clip {
+        clip-path: polygon(0 0, 100% 5%, 100% 100%, 0 95%);
+      }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background font-body selection:bg-tertiary selection:text-black">
+<!-- Top Navigation Anchor -->
+<header class="w-full sticky top-0 z-50 flex justify-between items-center px-6 py-8 bg-[#0e0e0e] no-border bg-gradient-to-b from-[#131313] to-transparent shadow-[0_0_30px_rgba(153,144,255,0.1)]">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-[#ff89ad] scale-110">menu</span>
+<h1 class="font-['Epilogue'] font-black uppercase tracking-tighter text-4xl text-[#ff89ad] italic">VAULT</h1>
+</div>
+<div class="w-10 h-10 rounded-full bg-surface-container-highest border-2 border-secondary overflow-hidden">
+<img alt="User Profile" class="w-full h-full object-cover" data-alt="Abstract vibrant digital portrait with neon pink and purple lighting and geometric glitch effects" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDszi366jwbUaxUzviLiXPu56HqmIIkpL7FpxbwZ8xX-j719TNi7-Yd6yryA8ZTKaT2MdtL_KuaWSYHpf_nixy1FUYgNg6Dq37BSl-KOH3AK96lFXvS-kKyU3OlBrg2x1BnaQ12n5HHoGOx0zHefqLOoMHpKY8CYnpQDgAb1f6p7plsBd0bZRad7CYCDeWi0jSZ-UVh5lb2GDi_g1HP2FzU4NdsD6W2ynuE9I3yag4w7ARrKlV1y2wfuy-_Melnl-xS0whMsJuCpjY"/>
+</div>
+</header>
+<main class="pb-32 px-6 overflow-x-hidden">
+<!-- Hero TVL Section -->
+<section class="mt-8 mb-16 relative">
+<div class="absolute -top-10 -left-10 w-64 h-64 bg-secondary/10 blur-[100px] rounded-full"></div>
+<div class="relative z-10">
+<p class="font-headline font-black text-on-surface-variant uppercase tracking-[0.2em] text-xs mb-2">Total Value Locked</p>
+<div class="flex items-baseline gap-2">
+<span class="text-primary font-headline font-black text-6xl tracking-tighter drop-shadow-[0_0_15px_rgba(255,137,173,0.5)]">$12.4M</span>
+<span class="text-tertiary font-bold text-sm">+14.2%</span>
+</div>
+</div>
+</section>
+<!-- Staking Cards (Asymmetric) -->
+<section class="space-y-12">
+<h2 class="font-headline font-black text-3xl uppercase tracking-tight mb-8 transform -rotate-2 origin-left">Active Pools</h2>
+<!-- Alpha Syndicate Card -->
+<div class="relative group">
+<div class="absolute -inset-1 bg-gradient-to-r from-primary to-secondary rounded-lg blur opacity-20 group-hover:opacity-40 transition duration-1000"></div>
+<div class="relative bg-surface-container-low rounded-lg overflow-hidden border border-white/5 p-8 asymmetric-clip">
+<div class="flex justify-between items-start mb-6">
+<div>
+<h3 class="font-headline font-black text-2xl text-on-surface uppercase leading-none">Alpha Syndicate</h3>
+<p class="text-on-surface-variant text-sm mt-1 uppercase tracking-widest font-bold">High Yield • Tier 1</p>
+</div>
+<div class="bg-surface-bright p-3 rounded-md rotate-12">
+<span class="material-symbols-outlined text-primary text-3xl" style="font-variation-settings: 'FILL' 1;">diamond</span>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-4 mb-8">
+<div>
+<p class="text-[10px] text-on-surface-variant uppercase font-black">APY</p>
+<p class="text-3xl font-headline font-bold text-tertiary tracking-tighter">142.5%</p>
+</div>
+<div>
+<p class="text-[10px] text-on-surface-variant uppercase font-black">STAKED</p>
+<p class="text-xl font-headline font-bold text-on-surface tracking-tighter">4.2M $POP</p>
+</div>
+</div>
+<button class="w-full py-4 bg-tertiary text-on-tertiary-fixed font-headline font-black uppercase tracking-widest rounded-md neon-glow-tertiary active:scale-95 transition-all">JOIN VAULT</button>
+</div>
+</div>
+<!-- Liquidity Legends Card -->
+<div class="relative group mt-[-20px]">
+<div class="absolute -inset-1 bg-gradient-to-r from-secondary to-tertiary rounded-lg blur opacity-10"></div>
+<div class="relative bg-surface-container rounded-lg p-8 border border-white/5 rotate-1">
+<div class="flex justify-between items-start mb-6">
+<div>
+<h3 class="font-headline font-black text-2xl text-on-surface uppercase leading-none">Liquidity Legends</h3>
+<p class="text-on-surface-variant text-sm mt-1 uppercase tracking-widest font-bold">Stable • Multi-Asset</p>
+</div>
+<div class="bg-surface-bright p-3 rounded-md -rotate-12">
+<span class="material-symbols-outlined text-secondary text-3xl" style="font-variation-settings: 'FILL' 1;">water_drop</span>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-4 mb-8">
+<div>
+<p class="text-[10px] text-on-surface-variant uppercase font-black">APR</p>
+<p class="text-3xl font-headline font-bold text-primary tracking-tighter">48.2%</p>
+</div>
+<div>
+<p class="text-[10px] text-on-surface-variant uppercase font-black">REWARDS</p>
+<p class="text-xl font-headline font-bold text-on-surface tracking-tighter">ETH / SOL</p>
+</div>
+</div>
+<button class="w-full py-4 bg-surface-container-highest text-tertiary border border-tertiary/30 font-headline font-black uppercase tracking-widest rounded-md active:scale-95 transition-all">ENTER POOL</button>
+</div>
+</div>
+</section>
+<!-- Rewards Section -->
+<section class="mt-20">
+<div class="flex items-end gap-4 mb-10">
+<h2 class="font-headline font-black text-5xl uppercase leading-none tracking-tighter text-on-surface">REWARDS</h2>
+<div class="h-[2px] flex-grow bg-primary mb-2 opacity-30"></div>
+</div>
+<div class="grid grid-cols-2 gap-4">
+<!-- Rare Drops Card -->
+<div class="col-span-1 bg-surface-container-low rounded-lg p-6 relative overflow-hidden group">
+<div class="absolute -right-4 -top-4 w-20 h-20 bg-primary/20 blur-2xl group-hover:bg-primary/40 transition-all"></div>
+<div class="relative z-10">
+<div class="w-12 h-12 mb-4 rounded-full liquid-gradient flex items-center justify-center shadow-lg">
+<span class="material-symbols-outlined text-black text-2xl" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+</div>
+<h4 class="font-headline font-black text-lg text-on-surface uppercase tracking-tight">Rare Drops</h4>
+<p class="text-on-surface-variant text-[10px] mt-2 leading-tight">Exclusive NFT artifacts and limited access keys.</p>
+</div>
+</div>
+<!-- Private Signals Card -->
+<div class="col-span-1 bg-surface-container-low rounded-lg p-6 relative overflow-hidden group">
+<div class="absolute -right-4 -top-4 w-20 h-20 bg-tertiary/20 blur-2xl group-hover:bg-tertiary/40 transition-all"></div>
+<div class="relative z-10">
+<div class="w-12 h-12 mb-4 rounded-full bg-gradient-to-br from-tertiary to-secondary flex items-center justify-center shadow-lg">
+<span class="material-symbols-outlined text-black text-2xl" style="font-variation-settings: 'FILL' 1;">podcasts</span>
+</div>
+<h4 class="font-headline font-black text-lg text-on-surface uppercase tracking-tight">Private Signals</h4>
+<p class="text-on-surface-variant text-[10px] mt-2 leading-tight">Elite alpha channels and real-time whale alerts.</p>
+</div>
+</div>
+<!-- Multipliers Card (Wide) -->
+<div class="col-span-2 bg-surface-container rounded-lg p-6 border border-white/5 flex items-center justify-between">
+<div class="flex items-center gap-4">
+<div class="w-14 h-14 bg-surface-bright rounded-md flex items-center justify-center border border-primary/20">
+<span class="text-primary font-headline font-black text-2xl">3X</span>
+</div>
+<div>
+<h4 class="font-headline font-black text-lg text-on-surface uppercase tracking-tight">Clout Boosters</h4>
+<p class="text-on-surface-variant text-xs">Unlock multiplier bonuses</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant">chevron_right</span>
+</div>
+</div>
+</section>
+<!-- Decorative Scribble -->
+<div class="mt-16 flex justify-center opacity-20">
+<svg class="stroke-secondary stroke-[3]" fill="none" height="40" viewbox="0 0 200 40" width="200" xmlns="http://www.w3.org/2000/svg">
+<path d="M5 35C20 35 30 5 50 5C70 5 80 35 100 35C120 35 130 5 150 5C170 5 180 35 195 35" stroke-linecap="round"></path>
+</svg>
+</div>
+</main>
+<!-- Bottom Navigation Shell -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 pb-8 pt-4 bg-[#131313]/80 backdrop-blur-xl no-border shadow-[0_-10px_40px_rgba(153,144,255,0.15)] rounded-t-[2.5rem]">
+<div class="flex flex-col items-center justify-center text-[#adaaaa] hover:text-white transition-all active:scale-90 duration-150 cursor-pointer">
+<span class="material-symbols-outlined mb-1">home</span>
+<span class="font-['Inter'] font-bold text-[10px] uppercase tracking-widest">Home</span>
+</div>
+<div class="flex flex-col items-center justify-center text-[#adaaaa] hover:text-white transition-all active:scale-90 duration-150 cursor-pointer">
+<span class="material-symbols-outlined mb-1">explore</span>
+<span class="font-['Inter'] font-bold text-[10px] uppercase tracking-widest">Explore</span>
+</div>
+<!-- Active Vault Tab -->
+<div class="flex flex-col items-center justify-center bg-gradient-to-br from-[#ff89ad] to-[#9990ff] text-black rounded-full px-6 py-2 scale-105 active:scale-90 transition-transform cursor-pointer">
+<span class="material-symbols-outlined mb-0.5" style="font-variation-settings: 'FILL' 1;">lock_open</span>
+<span class="font-['Inter'] font-bold text-[10px] uppercase tracking-widest">Vault</span>
+</div>
+<div class="flex flex-col items-center justify-center text-[#adaaaa] hover:text-white transition-all active:scale-90 duration-150 cursor-pointer">
+<span class="material-symbols-outlined mb-1">notifications</span>
+<span class="font-['Inter'] font-bold text-[10px] uppercase tracking-widest">Alerts</span>
+</div>
+</nav>
+</body></html>

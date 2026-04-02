@@ -1,0 +1,549 @@
+import { createContext, useContext, useReducer, useCallback, useRef, useEffect, useState } from 'react';
+import { CREATORS, EVENT_TYPES, ASSET_TYPES } from '../data/creators';
+import { updateCreatorPrices, getBuyPrice, getSellPrice, SPREAD, getDemandPressure } from '../utils/priceEngine';
+import { syncAllData } from '../services/dataSync';
+import { executeTrade, fetchPortfolio, fetchTransactions } from '../services/database';
+import { useAuth } from '../hooks/useAuth';
+
+// Compute average engagement rate from platforms object
+function avgEngagement(platforms) {
+  const rates = Object.values(platforms || {})
+    .filter(Boolean)
+    .map((p) => p.engagement || 0);
+  if (rates.length === 0) return 0;
+  return (rates.reduce((s, r) => s + r, 0) / rates.length) / 100;
+}
+
+// Initialize a creator with computed fields
+function initCreator(c) {
+  return {
+    ...c,
+    price: c.basePrice || c.base_price || 10,
+    prevPrice: c.basePrice || c.base_price || 10,
+    priceHistory: c.sparkline ? [...c.sparkline] : [c.basePrice || c.base_price || 10],
+    change24h: 0,
+    avgEngagementRate: avgEngagement(c.platforms),
+    socialMultiplier: 1,
+    demandMultiplier: 1,
+  };
+}
+
+// Initialize creators with computed fields
+const initCreators = () => CREATORS.map(initCreator);
+
+const initialState = {
+  creators: initCreators(),
+  balance: 1000,       // Starting balance: 1000 coins
+  portfolio: [],
+  transactions: [],
+  notifications: [],
+  demandData: {},
+  dbLoaded: false,
+};
+
+function reducer(state, action) {
+  switch (action.type) {
+    case 'LOAD_FROM_DB': {
+      return {
+        ...state,
+        balance: action.balance ?? state.balance,
+        portfolio: action.portfolio ?? state.portfolio,
+        transactions: action.transactions ?? state.transactions,
+        dbLoaded: true,
+      };
+    }
+
+    case 'LOAD_CREATORS_FROM_DB': {
+      // Merge DB creators over seed creators: DB fields win where present
+      const dbCreators = action.creators || [];
+      const dbMap = new Map(dbCreators.map(c => [c.id, c]));
+
+      // Update existing seed creators with DB overrides
+      let merged = state.creators.map(seedCreator => {
+        const db = dbMap.get(seedCreator.id);
+        if (!db) return seedCreator;
+        dbMap.delete(seedCreator.id); // mark as matched
+        return {
+          ...seedCreator,
+          // Override display fields from DB (only if DB has a non-null value)
+          name: db.name || seedCreator.name,
+          handle: db.handle || seedCreator.handle,
+          avatar: db.avatar || seedCreator.avatar,
+          description: db.description || seedCreator.description,
+          category: db.category || seedCreator.category,
+          assetType: db.asset_type || seedCreator.assetType,
+          bannerGradient: db.banner_gradient || seedCreator.bannerGradient,
+          social_youtube: db.social_youtube ?? seedCreator.social_youtube,
+          social_instagram: db.social_instagram ?? seedCreator.social_instagram,
+          social_tiktok: db.social_tiktok ?? seedCreator.social_tiktok,
+          social_twitch: db.social_twitch ?? seedCreator.social_twitch,
+          social_spotify: db.social_spotify ?? seedCreator.social_spotify,
+          basePrice: db.base_price ? parseFloat(db.base_price) : seedCreator.basePrice,
+          growthRate: db.growth_rate ? parseFloat(db.growth_rate) : seedCreator.growthRate,
+          verified: db.verified ?? seedCreator.verified,
+        };
+      });
+
+      // Add any DB-only creators (added via admin, not in seed data)
+      for (const [, db] of dbMap) {
+        merged.push(initCreator({
+          ...db,
+          basePrice: db.base_price ? parseFloat(db.base_price) : 10,
+          assetType: db.asset_type || 'creator',
+          platforms: typeof db.platforms === 'string' ? JSON.parse(db.platforms || '{}') : (db.platforms || {}),
+          apiIds: typeof db.api_ids === 'string' ? JSON.parse(db.api_ids || '{}') : (db.api_ids || {}),
+          sparkline: [db.base_price ? parseFloat(db.base_price) : 10],
+          activeEvents: [],
+          growthRate: db.growth_rate ? parseFloat(db.growth_rate) : 0.01,
+          verified: db.verified ?? true,
+        }));
+      }
+
+      return { ...state, creators: merged };
+    }
+
+    case 'BUY': {
+      const { creatorId, amount, shares, buyPrice } = action;
+      const creator = state.creators.find((c) => c.id === creatorId);
+      if (!creator) return state;
+
+      const existing = state.portfolio.find((p) => p.creatorId === creatorId);
+
+      let portfolio;
+      if (existing) {
+        const totalShares = existing.shares + shares;
+        const totalCost = existing.shares * existing.avgBuyPrice + amount;
+        portfolio = state.portfolio.map((p) =>
+          p.creatorId === creatorId
+            ? { ...p, shares: totalShares, avgBuyPrice: totalCost / totalShares }
+            : p
+        );
+      } else {
+        portfolio = [...state.portfolio, { creatorId, shares, avgBuyPrice: buyPrice }];
+      }
+
+      const prevDemand = state.demandData[creatorId] || { buyVolume: 0, sellVolume: 0 };
+      const demandData = {
+        ...state.demandData,
+        [creatorId]: { ...prevDemand, buyVolume: prevDemand.buyVolume + amount },
+      };
+
+      const tx = {
+        id: Date.now().toString(),
+        creatorId,
+        type: 'BUY',
+        shares,
+        price: buyPrice,
+        total: amount,
+        timestamp: Date.now(),
+      };
+
+      const notification = {
+        id: Date.now().toString() + '_n',
+        type: 'trade',
+        message: `Bought ${amount.toFixed(0)} PC of ${creator.name} at ${buyPrice.toFixed(2)} (incl. 2% spread)`,
+        timestamp: Date.now(),
+        read: false,
+      };
+
+      return {
+        ...state,
+        balance: state.balance - amount,
+        portfolio,
+        demandData,
+        transactions: [tx, ...state.transactions],
+        notifications: [notification, ...state.notifications],
+      };
+    }
+
+    case 'SELL': {
+      const { creatorId, sharesToSell, sellPrice, total } = action;
+      const creator = state.creators.find((c) => c.id === creatorId);
+      if (!creator) return state;
+
+      const holding = state.portfolio.find((p) => p.creatorId === creatorId);
+      if (!holding) return state;
+
+      const remainingShares = holding.shares - sharesToSell;
+
+      const portfolio =
+        remainingShares < 0.0001
+          ? state.portfolio.filter((p) => p.creatorId !== creatorId)
+          : state.portfolio.map((p) =>
+              p.creatorId === creatorId ? { ...p, shares: remainingShares } : p
+            );
+
+      const prevDemand = state.demandData[creatorId] || { buyVolume: 0, sellVolume: 0 };
+      const demandData = {
+        ...state.demandData,
+        [creatorId]: { ...prevDemand, sellVolume: prevDemand.sellVolume + total },
+      };
+
+      const tx = {
+        id: Date.now().toString(),
+        creatorId,
+        type: 'SELL',
+        shares: sharesToSell,
+        price: sellPrice,
+        total,
+        timestamp: Date.now(),
+      };
+
+      const notification = {
+        id: Date.now().toString() + '_n',
+        type: 'trade',
+        message: `Sold ${total.toFixed(0)} PC of ${creator.name} at ${sellPrice.toFixed(2)} (incl. 2% spread)`,
+        timestamp: Date.now(),
+        read: false,
+      };
+
+      return {
+        ...state,
+        balance: state.balance + total,
+        portfolio,
+        demandData,
+        transactions: [tx, ...state.transactions],
+        notifications: [notification, ...state.notifications],
+      };
+    }
+
+    case 'UPDATE_BALANCE': {
+      return { ...state, balance: action.balance };
+    }
+
+    case 'UPDATE_PRICES': {
+      const { updatedCreators, updatedDemandData } = updateCreatorPrices(
+        state.creators,
+        state.demandData,
+        EVENT_TYPES
+      );
+
+      const creators = updatedCreators.map((c) => ({
+        ...c,
+        prevPrice: state.creators.find((sc) => sc.id === c.id)?.price || c.price,
+        priceHistory: [...(state.creators.find((sc) => sc.id === c.id)?.priceHistory || []).slice(-19), c.price],
+      }));
+
+      return { ...state, creators, demandData: updatedDemandData };
+    }
+
+    case 'MARK_NOTIFICATIONS_READ':
+      return { ...state, notifications: state.notifications.map((n) => ({ ...n, read: true })) };
+
+    case 'CLEAR_NOTIFICATIONS':
+      return { ...state, notifications: [] };
+
+    case 'ADD_NOTIFICATION':
+      return { ...state, notifications: [action.notification, ...state.notifications] };
+
+    case 'SYNC_DATA': {
+      const synced = action.updatedCreators;
+      const creators = state.creators.map((existing) => {
+        const fresh = synced.find((s) => s.id === existing.id);
+        if (!fresh) return existing;
+        return {
+          ...existing,
+          platforms: fresh.platforms,
+          totalFollowers: fresh.totalFollowers,
+          growthRate: fresh.growthRate,
+          activeEvents: fresh.activeEvents,
+          _sportsData: fresh._sportsData,
+        };
+      });
+      return { ...state, creators, lastSyncAt: Date.now() };
+    }
+
+    // ── Admin: Add creator ──
+    case 'ADD_CREATOR': {
+      const exists = state.creators.find(c => c.id === action.creator.id);
+      if (exists) return state;
+      const newCreator = initCreator({
+        ...action.creator,
+        basePrice: action.creator.basePrice || action.creator.base_price || 10,
+        assetType: action.creator.assetType || action.creator.asset_type || 'creator',
+        platforms: typeof action.creator.platforms === 'string' ? JSON.parse(action.creator.platforms || '{}') : (action.creator.platforms || {}),
+        apiIds: typeof action.creator.api_ids === 'string' ? JSON.parse(action.creator.api_ids || '{}') : (action.creator.api_ids || {}),
+        sparkline: [action.creator.basePrice || action.creator.base_price || 10],
+        activeEvents: [],
+        growthRate: action.creator.growth_rate || 0.01,
+        verified: true,
+      });
+      return { ...state, creators: [...state.creators, newCreator] };
+    }
+
+    // ── Admin: Remove creator ──
+    case 'REMOVE_CREATOR': {
+      return {
+        ...state,
+        creators: state.creators.filter(c => c.id !== action.creatorId),
+        portfolio: state.portfolio.filter(p => p.creatorId !== action.creatorId),
+      };
+    }
+
+    // ── Admin: Update creator ──
+    case 'UPDATE_CREATOR': {
+      return {
+        ...state,
+        creators: state.creators.map(c => {
+          if (c.id !== action.creatorId) return c;
+          return {
+            ...c,
+            name: action.data.name || c.name,
+            handle: action.data.handle || c.handle,
+            assetType: action.data.asset_type || c.assetType,
+            category: action.data.category || c.category,
+            description: action.data.description || c.description,
+            avatar: action.data.avatar || c.avatar,
+            bannerGradient: action.data.banner_gradient || c.bannerGradient,
+            social_youtube: action.data.social_youtube ?? c.social_youtube,
+            social_instagram: action.data.social_instagram ?? c.social_instagram,
+            social_tiktok: action.data.social_tiktok ?? c.social_tiktok,
+            social_twitch: action.data.social_twitch ?? c.social_twitch,
+            social_spotify: action.data.social_spotify ?? c.social_spotify,
+          };
+        }),
+      };
+    }
+
+    default:
+      return state;
+  }
+}
+
+const StoreContext = createContext();
+
+export function StoreProvider({ children }) {
+  const [state, dispatch] = useReducer(reducer, initialState);
+  const intervalRef = useRef(null);
+  const { user, refreshProfile } = useAuth();
+
+  // ── Load creators from DB on mount (so admin edits persist across restarts) ──
+  useEffect(() => {
+    async function loadCreators() {
+      try {
+        const res = await fetch('/api/admin/creators');
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (Array.isArray(data) && data.length > 0) {
+          dispatch({ type: 'LOAD_CREATORS_FROM_DB', creators: data });
+          console.log(`[Store] Loaded ${data.length} creators from DB`);
+        }
+      } catch (err) {
+        console.warn('[Store] Could not load creators from DB, using seed data:', err.message);
+      }
+    }
+    loadCreators();
+  }, []);
+
+  // ── Load portfolio & transactions from Supabase on mount ──
+  useEffect(() => {
+    if (!user?.id) return;
+
+    async function loadFromDB() {
+      try {
+        const [portfolio, transactions] = await Promise.all([
+          fetchPortfolio(user.id),
+          fetchTransactions(user.id),
+        ]);
+
+        dispatch({
+          type: 'LOAD_FROM_DB',
+          balance: profile?.balance != null ? parseFloat(profile.balance) : undefined,
+          portfolio,
+          transactions,
+        });
+      } catch (err) {
+        console.warn('[Store] Failed to load from DB:', err.message);
+      }
+    }
+
+    loadFromDB();
+  }, [user?.id]);
+
+  // ── Sync balance from profile when it changes ──
+  // Always sync from profile when available — don't gate on dbLoaded
+  // This prevents balance from resetting to 1000 on page reloads
+  const { profile } = useAuth();
+  useEffect(() => {
+    if (profile?.balance != null) {
+      const dbBalance = parseFloat(profile.balance);
+      if (!isNaN(dbBalance)) {
+        dispatch({ type: 'UPDATE_BALANCE', balance: dbBalance });
+      }
+    }
+  }, [profile?.balance]);
+
+  // Price engine: update every 3 seconds
+  useEffect(() => {
+    dispatch({ type: 'UPDATE_PRICES' });
+    intervalRef.current = setInterval(() => {
+      dispatch({ type: 'UPDATE_PRICES' });
+    }, 3000);
+    return () => clearInterval(intervalRef.current);
+  }, []);
+
+  // Data sync: fetch real data from YouTube, Spotify, TheSportsDB
+  const [syncStatus, setSyncStatus] = useState({ syncing: false, lastSync: null, error: null });
+
+  useEffect(() => {
+    let mounted = true;
+
+    const doSync = async () => {
+      if (!mounted) return;
+      setSyncStatus((s) => ({ ...s, syncing: true }));
+      try {
+        const updated = await syncAllData(state.creators);
+        if (mounted) {
+          dispatch({ type: 'SYNC_DATA', updatedCreators: updated });
+          setSyncStatus({ syncing: false, lastSync: Date.now(), error: null });
+        }
+      } catch (err) {
+        console.warn('[Store] Data sync failed:', err);
+        if (mounted) setSyncStatus((s) => ({ ...s, syncing: false, error: err.message }));
+      }
+    };
+
+    const initialTimeout = setTimeout(doSync, 2000);
+    const syncInterval = setInterval(doSync, 10 * 60 * 1000);
+
+    return () => {
+      mounted = false;
+      clearTimeout(initialTimeout);
+      clearInterval(syncInterval);
+    };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Generate market notifications occasionally
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const creators = state.creators;
+      if (creators.length === 0) return;
+      const random = creators[Math.floor(Math.random() * creators.length)];
+      const messages = [
+        `${random.name} just hit a new follower milestone!`,
+        `${random.name} is trending on social media`,
+        `Big move: ${random.name} ${random.change24h > 0 ? 'surging' : 'dipping'} ${Math.abs(random.change24h).toFixed(1)}%`,
+        `${random.name} engagement rate spiking across platforms`,
+        `Whale alert: Large position opened in ${random.name}`,
+      ];
+      dispatch({
+        type: 'ADD_NOTIFICATION',
+        notification: {
+          id: Date.now().toString(),
+          type: 'market',
+          creatorId: random.id,
+          message: messages[Math.floor(Math.random() * messages.length)],
+          timestamp: Date.now(),
+          read: false,
+        },
+      });
+    }, 15000);
+    return () => clearInterval(interval);
+  }, [state.creators]);
+
+  // ── BUY — persists to Supabase atomically ──
+  const buy = useCallback(async (creatorId, amount) => {
+    const creator = state.creators.find((c) => c.id === creatorId);
+    if (!creator || amount <= 0 || amount > state.balance) return;
+
+    const buyPrice = getBuyPrice(creator.price);
+    const shares = amount / buyPrice;
+
+    dispatch({ type: 'BUY', creatorId, amount, shares, buyPrice });
+
+    if (user?.id) {
+      try {
+        const result = await executeTrade({
+          userId: user.id,
+          creatorId,
+          type: 'BUY',
+          shares,
+          price: buyPrice,
+          total: amount,
+        });
+        if (result.balance != null) {
+          dispatch({ type: 'UPDATE_BALANCE', balance: parseFloat(result.balance) });
+        }
+        // Refresh profile to keep balance in sync with DB
+        refreshProfile().catch(() => {});
+      } catch (err) {
+        console.error('[Store] Buy failed to persist:', err.message);
+        // Still refresh profile to get authoritative balance
+        refreshProfile().catch(() => {});
+      }
+    }
+  }, [state.creators, state.balance, user?.id, refreshProfile]);
+
+  // ── SELL — persists to Supabase atomically ──
+  const sell = useCallback(async (creatorId, sharesToSell) => {
+    const creator = state.creators.find((c) => c.id === creatorId);
+    const holding = state.portfolio.find((p) => p.creatorId === creatorId);
+    if (!creator || !holding || sharesToSell <= 0 || sharesToSell > holding.shares) return;
+
+    const sellPrice = getSellPrice(creator.price);
+    const total = sharesToSell * sellPrice;
+
+    dispatch({ type: 'SELL', creatorId, sharesToSell, sellPrice, total });
+
+    if (user?.id) {
+      try {
+        const result = await executeTrade({
+          userId: user.id,
+          creatorId,
+          type: 'SELL',
+          shares: sharesToSell,
+          price: sellPrice,
+          total,
+        });
+        if (result.balance != null) {
+          dispatch({ type: 'UPDATE_BALANCE', balance: parseFloat(result.balance) });
+        }
+        // Refresh profile to keep balance in sync with DB
+        refreshProfile().catch(() => {});
+      } catch (err) {
+        console.error('[Store] Sell failed to persist:', err.message);
+        refreshProfile().catch(() => {});
+      }
+    }
+  }, [state.creators, state.portfolio, user?.id, refreshProfile]);
+
+  const markNotificationsRead = useCallback(() => {
+    dispatch({ type: 'MARK_NOTIFICATIONS_READ' });
+  }, []);
+
+  const clearNotifications = useCallback(() => {
+    dispatch({ type: 'CLEAR_NOTIFICATIONS' });
+  }, []);
+
+  // ── Admin: creator management ──
+  const addCreatorToStore = useCallback((creatorData) => {
+    dispatch({ type: 'ADD_CREATOR', creator: creatorData });
+  }, []);
+
+  const removeCreatorFromStore = useCallback((creatorId) => {
+    dispatch({ type: 'REMOVE_CREATOR', creatorId });
+  }, []);
+
+  const updateCreatorInStore = useCallback((creatorId, data) => {
+    dispatch({ type: 'UPDATE_CREATOR', creatorId, data });
+  }, []);
+
+  return (
+    <StoreContext.Provider value={{
+      ...state,
+      buy, sell, markNotificationsRead, clearNotifications,
+      getBuyPrice, getSellPrice, SPREAD, getDemandPressure,
+      ASSET_TYPES, EVENT_TYPES, syncStatus,
+      // Admin
+      addCreatorToStore, removeCreatorFromStore, updateCreatorInStore,
+    }}>
+      {children}
+    </StoreContext.Provider>
+  );
+}
+
+export function useStore() {
+  const ctx = useContext(StoreContext);
+  if (!ctx) throw new Error('useStore must be inside StoreProvider');
+  return ctx;
+}

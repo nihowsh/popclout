@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>POPCLOUT | Trade Attention</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@900&amp;family=Space+Grotesk:wght@300;400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "on-tertiary-container": "#485e00",
+              "tertiary-fixed": "#c5fe00",
+              "on-secondary-container": "#d0cbff",
+              "on-error-container": "#ffb2b9",
+              "surface-variant": "#262626",
+              "tertiary-dim": "#b9ef00",
+              "primary-container": "#ff70a0",
+              "outline": "#777575",
+              "surface-dim": "#0e0e0e",
+              "on-secondary-fixed": "#2800ac",
+              "inverse-on-surface": "#565554",
+              "surface-container-low": "#131313",
+              "surface-container-highest": "#262626",
+              "on-primary-fixed": "#000000",
+              "on-primary-fixed-variant": "#5d002c",
+              "error": "#ff6e84",
+              "inverse-primary": "#bb005e",
+              "secondary-fixed-dim": "#c2bdff",
+              "primary-dim": "#ff6a9d",
+              "primary-fixed-dim": "#ff5192",
+              "primary-fixed": "#ff70a0",
+              "on-primary-container": "#4c0022",
+              "on-surface-variant": "#adaaaa",
+              "surface": "#0e0e0e",
+              "on-surface": "#ffffff",
+              "error-container": "#a70138",
+              "on-tertiary-fixed-variant": "#506900",
+              "surface-container": "#1a1919",
+              "on-tertiary-fixed": "#384b00",
+              "primary": "#ff89ad",
+              "secondary-container": "#3a1ccf",
+              "secondary-fixed": "#d1ccff",
+              "on-tertiary": "#4f6700",
+              "on-primary": "#62002e",
+              "on-secondary-fixed-variant": "#452dd8",
+              "background": "#0e0e0e",
+              "surface-tint": "#ff89ad",
+              "on-background": "#ffffff",
+              "inverse-surface": "#fcf8f8",
+              "surface-container-high": "#201f1f",
+              "on-secondary": "#180074",
+              "surface-container-lowest": "#000000",
+              "tertiary-fixed-dim": "#b9ef00",
+              "secondary-dim": "#6b5afd",
+              "tertiary": "#f3ffcd",
+              "secondary": "#9990ff",
+              "tertiary-container": "#c5fe00",
+              "surface-bright": "#2c2c2c",
+              "outline-variant": "#494847",
+              "error-dim": "#d73357",
+              "on-error": "#490013"
+            },
+            fontFamily: {
+              "headline": ["Epilogue"],
+              "body": ["Space Grotesk"],
+              "label": ["Space Grotesk"]
+            },
+            borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+        .grain-overlay {
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            opacity: 0.04;
+            pointer-events: none;
+        }
+        .liquid-blob {
+            filter: blur(60px);
+            z-index: -1;
+        }
+        .mask-gradient {
+            -webkit-mask-image: linear-gradient(to bottom, black 80%, transparent 100%);
+            mask-image: linear-gradient(to bottom, black 80%, transparent 100%);
+        }
+        @keyframes vibrate {
+            0% { transform: translate(0); }
+            20% { transform: translate(-1px, 1px); }
+            40% { transform: translate(-1px, -1px); }
+            60% { transform: translate(1px, 1px); }
+            80% { transform: translate(1px, -1px); }
+            100% { transform: translate(0); }
+        }
+        .animate-vibrate:active {
+            animation: vibrate 0.1s linear infinite;
+        }
+        .ticker-wrap {
+            overflow: hidden;
+            white-space: nowrap;
+        }
+        .ticker-content {
+            display: inline-block;
+            animation: ticker 30s linear infinite;
+        }
+        @keyframes ticker {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background font-body text-on-background overflow-x-hidden selection:bg-tertiary-container selection:text-on-tertiary-container">
+<!-- Grain Texture Overlay -->
+<div class="fixed inset-0 grain-overlay z-[100]"></div>
+<!-- Top Navigation Bar (Shared Component) -->
+<header class="fixed top-0 w-full z-50 bg-[#0e0e0e]/80 backdrop-blur-xl flex justify-between items-center px-6 h-20 w-full shadow-[0_0_20px_rgba(255,137,173,0.15)]">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-primary cursor-pointer" data-icon="menu">menu</span>
+<h1 class="text-2xl font-['Epilogue'] font-black tracking-tighter uppercase text-transparent bg-clip-text bg-gradient-to-r from-[#ff89ad] to-[#9990ff] animate-pulse">POPCLOUT</h1>
+</div>
+<div class="w-10 h-10 rounded-full border border-primary/20 flex items-center justify-center overflow-hidden">
+<img alt="User Profile" class="w-full h-full object-cover" data-alt="close up headshot of a stylish young man with creative lighting and purple highlights" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBbR6L4Cr6jn9zo7Vt1098sS0p1_N3_b5BtKYIJ2uxzYbu-IpZKCjKLH6nC4n5z685w4z_089E4TD3uxhZovIDjpP9Ixj9SywRxRDp3QXz0x1TC0BqXI05UiPZgdXvkjjpeUnu7Q5T6QZfKyEnY4EGRyEOHapTXcyRPeriLY8H2sDcGbta3tK8DWf-Vvxra-S15Nalvr80A_4P8JpC3_BdkVzLp-ZAl37WcbxuCYLoXPlKNaSIznsyJnhXxD05ayLVYcjw2dZs9SjA"/>
+</div>
+</header>
+<!-- Live Price Ticker -->
+<div class="fixed top-20 w-full z-40 bg-surface-container-low border-y border-outline-variant/10 py-2">
+<div class="ticker-wrap flex">
+<div class="ticker-content flex gap-8 items-center px-4">
+<div class="flex items-center gap-2">
+<span class="text-[10px] font-bold tracking-widest uppercase opacity-40">BTC</span>
+<span class="font-mono text-tertiary-fixed">$69,420.00</span>
+<span class="material-symbols-outlined text-[12px] text-tertiary-fixed" data-icon="arrow_upward">arrow_upward</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="text-[10px] font-bold tracking-widest uppercase opacity-40">ETH</span>
+<span class="font-mono text-primary">$3,412.88</span>
+<span class="material-symbols-outlined text-[12px] text-primary" data-icon="arrow_downward">arrow_downward</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="text-[10px] font-bold tracking-widest uppercase opacity-40">CLOUT</span>
+<span class="font-mono text-tertiary-fixed">$1.24</span>
+<span class="material-symbols-outlined text-[12px] text-tertiary-fixed" data-icon="bolt">bolt</span>
+</div>
+<!-- Duplicate for seamless scroll -->
+<div class="flex items-center gap-2">
+<span class="text-[10px] font-bold tracking-widest uppercase opacity-40">BTC</span>
+<span class="font-mono text-tertiary-fixed">$69,420.00</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="text-[10px] font-bold tracking-widest uppercase opacity-40">ETH</span>
+<span class="font-mono text-primary">$3,412.88</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="text-[10px] font-bold tracking-widest uppercase opacity-40">CLOUT</span>
+<span class="font-mono text-tertiary-fixed">$1.24</span>
+</div>
+</div>
+</div>
+</div>
+<main class="relative pt-32 pb-40 px-6 overflow-hidden">
+<!-- Background Liquid Shapes -->
+<div class="absolute top-[10%] -left-20 w-80 h-80 bg-primary/20 liquid-blob rounded-full"></div>
+<div class="absolute top-[40%] -right-20 w-64 h-64 bg-secondary/15 liquid-blob rounded-full"></div>
+<div class="absolute bottom-[20%] left-1/4 w-96 h-96 bg-tertiary-container/5 liquid-blob rounded-full"></div>
+<!-- Decorative Scribbles (Simulated with Material Icons) -->
+<div class="absolute top-48 right-10 opacity-20 transform rotate-12">
+<span class="material-symbols-outlined text-6xl text-primary" data-icon="gesture">gesture</span>
+</div>
+<div class="absolute top-[60%] left-5 opacity-10 transform -rotate-12 scale-150">
+<span class="material-symbols-outlined text-8xl text-secondary" data-icon="star">star</span>
+</div>
+<!-- Hero Section -->
+<section class="relative z-10 flex flex-col items-start gap-8 mt-12">
+<div class="space-y-[-10px]">
+<p class="font-headline text-[10px] tracking-[0.4em] uppercase text-tertiary-fixed mb-4">Ecosystem of the Vibe</p>
+<h2 class="font-headline text-7xl md:text-9xl leading-[0.85] tracking-tighter text-transparent bg-clip-text bg-gradient-to-br from-primary via-secondary to-primary-container drop-shadow-[0_10px_10px_rgba(255,137,173,0.3)]">
+                    TRADE<br/>ATTENTION
+                </h2>
+</div>
+<p class="font-body text-lg text-on-surface-variant max-w-[80%] leading-snug">
+                Stop scrolling for free. The first marketplace for viral velocity. Buy the hype, sell the peak.
+            </p>
+<button class="group relative px-10 py-5 rounded-full bg-gradient-to-tr from-primary via-secondary to-primary overflow-hidden shadow-[0_20px_50px_rgba(255,137,173,0.4)] animate-vibrate transition-all duration-300 hover:scale-105 active:scale-95">
+<span class="relative z-10 font-headline text-black text-xl tracking-tight">JOIN THE FEED</span>
+<div class="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-500"></div>
+</button>
+</section>
+<!-- Stats Grid (Asymmetric) -->
+<section class="mt-24 grid grid-cols-2 gap-4">
+<div class="bg-surface-container p-6 rounded-none aspect-square flex flex-col justify-end transform -rotate-2">
+<span class="font-body text-[10px] uppercase tracking-widest text-outline">Total Volume</span>
+<span class="font-headline text-4xl text-primary">1.2B</span>
+</div>
+<div class="bg-tertiary-container p-6 rounded-full aspect-square flex flex-col justify-center items-center text-on-tertiary-container shadow-[0_0_30px_rgba(197,254,0,0.2)]">
+<span class="font-headline text-5xl">99%</span>
+<span class="font-body text-[8px] font-bold uppercase tracking-tighter">Liquid Alpha</span>
+</div>
+<div class="col-span-2 bg-surface-container-highest p-8 transform rotate-1 flex justify-between items-center mt-2">
+<div>
+<span class="font-headline text-3xl block">ACTIVE OPS</span>
+<span class="font-body text-xs text-on-surface-variant">Live battles in the arena</span>
+</div>
+<div class="flex -space-x-3">
+<div class="w-12 h-12 rounded-full border-2 border-surface bg-surface-variant overflow-hidden">
+<img alt="avatar" class="w-full h-full object-cover" data-alt="portrait of a woman with vibrant makeup and neon lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAv-FOV1hXjVByOnr1MLsUgegMc2D7oRFnZfwmwExQBkHzs_Tkkd9lLe72pPothDocYxRpwbfrFqS4vmq-4Ldperg5y0nh0hk8_oFcKrZLjZy4UumR-OoSK7CCZPevCfsE8kBpEc2A1caiYmDoVehD3_TQyoWwFipB8vsCh8CgcYFFdC7qJofM9SUdpAgAZ_MLGJVKONqTXDAQ1PkD-G7v2r3eFXCBXhuxzQYK6XR43n6AtKK-5QK_qvMo6B5YC1cJOCS22g6khjNM"/>
+</div>
+<div class="w-12 h-12 rounded-full border-2 border-surface bg-surface-variant overflow-hidden">
+<img alt="avatar" class="w-full h-full object-cover" data-alt="close up of a young creative person with glasses and colorful reflections" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBd55uTitBJiBrKqfb2Zfeu3V6i7kcrEvGZ8ldpoH-pUg_yF0mrBgDHnxA00Tjah1ltP3s0JI0Fniqt-Qr30Rev2tbn8W3b66YgmcIYgnheVNL4NKFFRa02-q6kPgWJ0i_GEkB1J7IwJtvfE-M4TcLPEpgERcxLo0Kx8yXXVrTbBIe4OItcpSstd6nzpXYCrlEuyDRBRhXSlV-UpyceZ4k-4LY3b8ycqvrrz92jFEa7OhNC6cwcxjDVEeLuTnG6UJMVccuTjtgD-uc"/>
+</div>
+<div class="w-12 h-12 rounded-full border-2 border-surface bg-primary flex items-center justify-center font-bold text-black text-xs">
+                        +82
+                    </div>
+</div>
+</div>
+</section>
+<!-- Trending Section -->
+<section class="mt-32 overflow-visible">
+<div class="flex justify-between items-end mb-8">
+<h3 class="font-headline text-4xl leading-none">TRENDING<br/><span class="text-tertiary-fixed">NOW</span></h3>
+<span class="material-symbols-outlined text-outline" data-icon="trending_up">trending_up</span>
+</div>
+<div class="flex overflow-x-auto gap-6 pb-12 snap-x no-scrollbar">
+<!-- Trending Card 1 -->
+<div class="min-w-[280px] bg-surface-container-low p-2 rounded-xl transform -rotate-3 snap-center shadow-2xl relative overflow-hidden group">
+<div class="absolute top-0 right-0 bg-primary-container text-black text-[10px] font-bold px-3 py-1 uppercase z-20">Hot 100</div>
+<div class="h-64 rounded-lg overflow-hidden relative">
+<img alt="Trending" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700 scale-110 group-hover:scale-100" data-alt="abstract liquid chrome texture with pink and purple reflections and high contrast shadows" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCIlg-6w-xL5vQDemnVpq4PiO_ulciTmBj7cD9xDwuWTiV5xWDVWeKI10BbzhkqAgcsx8NnwYcmzVnlYamRUpuSUm1WfKHT6Vby30mPvgRUv7dg5kMSXjWj_bHatCvQN3ifxVf6fJ4MTslgolAJlqf2xl1TF0C59l2PiyMPX1J40GVQNAmm3aHISl4XyfhMrViB4t_RprUqPTfK9allAiuRfGhp8FMxz_BmiLe3Ln7J3kHcpx3GtoiwSUAbjmoHr-okyrSzJUvX9OA"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black to-transparent"></div>
+<div class="absolute bottom-4 left-4">
+<h4 class="font-headline text-2xl text-white">CHROME SOUL</h4>
+<p class="text-[10px] text-primary tracking-widest uppercase">@cyber_vibe</p>
+</div>
+</div>
+<div class="flex justify-between items-center p-4">
+<div class="flex flex-col">
+<span class="text-[10px] text-outline uppercase font-bold tracking-tighter">Market Cap</span>
+<span class="font-mono text-tertiary-fixed">$2.4M</span>
+</div>
+<span class="material-symbols-outlined text-primary" data-icon="favorite" data-weight="fill">favorite</span>
+</div>
+</div>
+<!-- Trending Card 2 -->
+<div class="min-w-[280px] bg-surface-container-high p-2 rounded-xl transform rotate-2 translate-y-8 snap-center shadow-2xl relative overflow-hidden group">
+<div class="h-64 rounded-lg overflow-hidden relative">
+<img alt="Trending" class="w-full h-full object-cover scale-110 group-hover:scale-100 transition-transform duration-700" data-alt="dramatic close up of a retro futuristic synthesizer with neon glowing buttons and wires" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDSJBJ7bzV6OVEyKDnJFlR8TVBd7lhxBZe30o5nDLWLGHJ_qcGKd7wuvBX9I1pTAs0GmaS0KamsWVG2cLWYVFGrTe9BNNbVgfE50nvVlYuQUdFCwbjlP330FpJ3AZ7FMpongPBMEQn1JK2eTYUVqYt5bS8ME3TBs42GcL8LtuMCNEAoNKMfu1VrBtoiNfI_HqNFCxR_H5qlyTd6KKfgyEvnbYtxJvoz_f3EkjUPDQ1LhfFcv-AutRR54l6htq8FB_1kS-jjh3lpTlg"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black to-transparent"></div>
+<div class="absolute bottom-4 left-4">
+<h4 class="font-headline text-2xl text-white">NEO SYNTH</h4>
+<p class="text-[10px] text-secondary tracking-widest uppercase">@analog_punk</p>
+</div>
+</div>
+<div class="flex justify-between items-center p-4">
+<div class="flex flex-col">
+<span class="text-[10px] text-outline uppercase font-bold tracking-tighter">Market Cap</span>
+<span class="font-mono text-primary">$1.1M</span>
+</div>
+<span class="material-symbols-outlined text-outline" data-icon="add_circle">add_circle</span>
+</div>
+</div>
+<!-- Trending Card 3 -->
+<div class="min-w-[280px] bg-surface-container p-2 rounded-xl transform -rotate-1 translate-x-[-20px] snap-center shadow-2xl relative overflow-hidden group">
+<div class="h-64 rounded-lg overflow-hidden relative">
+<img alt="Trending" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700" data-alt="geometric architecture with sharp shadows and neon light strips in a dark environment" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAhbJEUKv28bVMZDGDDYegwO9VNbx0iW11vcA-AI5PSoOVrUicNtmnWoGL-cvWPIb8MuQnoB9n4vpu29s2ceGL3aRVvCndfpf6PdeMMFZfQ_XDoUCPdWWc0lIehItTsgQ7VnEufjAGC4PdqfK8tzBNf0UlTp4_KPNKYQvb8-_q17MaHDusmgYssUVhssW5jxtzFRmEzEYVyfiP1duV3of09svk-7H_JG_OiO1BhVo0oqHPJTw6CAe4gDFNhQI0UgYy-QCf0iAcaHdE"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div>
+<div class="absolute bottom-4 left-4">
+<h4 class="font-headline text-2xl text-white">BRUTAL BASE</h4>
+<p class="text-[10px] text-tertiary-fixed tracking-widest uppercase">@void_construct</p>
+</div>
+</div>
+<div class="flex justify-between items-center p-4">
+<div class="flex flex-col">
+<span class="text-[10px] text-outline uppercase font-bold tracking-tighter">Market Cap</span>
+<span class="font-mono text-on-surface">$890K</span>
+</div>
+<span class="material-symbols-outlined text-primary" data-icon="bolt">bolt</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Dynamic Ticker Section -->
+<section class="mt-20 py-12 bg-surface-container-low -mx-6 px-6 relative overflow-hidden border-y border-outline-variant/5">
+<h4 class="font-headline text-6xl opacity-5 absolute -top-4 -left-4 pointer-events-none">ORGANISM</h4>
+<div class="relative z-10 space-y-8">
+<div class="flex items-center gap-4">
+<div class="w-2 h-2 rounded-full bg-tertiary shadow-[0_0_10px_#c5fe00] animate-pulse"></div>
+<span class="text-xs font-bold tracking-[0.3em] uppercase">Real-time Oscillations</span>
+</div>
+<div class="grid grid-cols-1 gap-1">
+<div class="flex justify-between items-center py-4 border-b border-outline-variant/10">
+<span class="font-body font-bold text-sm tracking-widest">USER_ENGAGEMENT</span>
+<span class="font-mono text-tertiary-fixed text-xl">+44.2%</span>
+</div>
+<div class="flex justify-between items-center py-4 border-b border-outline-variant/10">
+<span class="font-body font-bold text-sm tracking-widest">MEMETIC_LOAD</span>
+<span class="font-mono text-primary text-xl">CRITICAL</span>
+</div>
+<div class="flex justify-between items-center py-4">
+<span class="font-body font-bold text-sm tracking-widest">VIBE_CHECK</span>
+<span class="font-mono text-on-surface text-xl">PASSED</span>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Bottom Navigation Bar (Shared Component) -->
+<nav class="fixed bottom-8 left-0 w-full z-50 flex justify-around items-center px-4">
+<div class="bg-[#1a1919]/60 backdrop-blur-2xl fixed bottom-6 left-1/2 -translate-x-1/2 w-[90%] max-w-md rounded-full border border-[#ff89ad]/10 flex justify-around items-center px-4 py-2 shadow-[0_10px_40px_rgba(255,46,136,0.3)]">
+<div class="bg-gradient-to-tr from-[#ff89ad] to-[#9990ff] text-black rounded-full p-3 shadow-[0_0_15px_#ff89ad] scale-110 flex items-center justify-center transition-all duration-300">
+<span class="material-symbols-outlined" data-icon="bolt" style="font-variation-settings: 'FILL' 1;">bolt</span>
+</div>
+<div class="text-[#2c2c2c] p-3 hover:text-[#ff89ad]/50 transition-all duration-300">
+<span class="material-symbols-outlined" data-icon="explore">explore</span>
+</div>
+<div class="text-[#2c2c2c] p-3 hover:text-[#ff89ad]/50 transition-all duration-300">
+<span class="material-symbols-outlined" data-icon="Boutique">shop</span>
+</div>
+<div class="text-[#2c2c2c] p-3 hover:text-[#ff89ad]/50 transition-all duration-300">
+<span class="material-symbols-outlined" data-icon="person">person</span>
+</div>
+</div>
+</nav>
+<!-- Contextual FAB (Supressed as per logic for details, but rendered for Home landing) -->
+<button class="fixed bottom-24 right-6 w-14 h-14 bg-tertiary-container rounded-none flex items-center justify-center shadow-[0_10px_30px_rgba(197,254,0,0.3)] z-50 transform rotate-12 active:scale-90 transition-transform">
+<span class="material-symbols-outlined text-black text-3xl" data-icon="add">add</span>
+</button>
+</body></html>

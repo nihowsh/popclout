@@ -1,0 +1,186 @@
+@import "tailwindcss";
+
+@theme {
+  /* === FULL POPCLOUT DESIGN SYSTEM === */
+  /* Surface hierarchy */
+  --color-surface: #0e0e0e;
+  --color-surface-dim: #0e0e0e;
+  --color-surface-bright: #2c2c2c;
+  --color-surface-container: #1a1919;
+  --color-surface-container-low: #131313;
+  --color-surface-container-high: #201f1f;
+  --color-surface-container-highest: #262626;
+  --color-surface-container-lowest: #000000;
+  --color-surface-variant: #262626;
+  --color-surface-tint: #ff89ad;
+  --color-background: #0e0e0e;
+
+  /* On-surface */
+  --color-on-surface: #ffffff;
+  --color-on-surface-variant: #adaaaa;
+  --color-on-background: #ffffff;
+
+  /* Primary (Pink) */
+  --color-primary: #ff89ad;
+  --color-primary-dim: #ff6a9d;
+  --color-primary-fixed: #ff70a0;
+  --color-primary-fixed-dim: #ff5192;
+  --color-primary-container: #ff70a0;
+  --color-on-primary: #62002e;
+  --color-on-primary-fixed: #000000;
+  --color-on-primary-container: #4c0022;
+  --color-on-primary-fixed-variant: #5d002c;
+  --color-inverse-primary: #bb005e;
+
+  /* Secondary (Purple) */
+  --color-secondary: #9990ff;
+  --color-secondary-dim: #6b5afd;
+  --color-secondary-container: #3a1ccf;
+  --color-secondary-fixed: #d1ccff;
+  --color-secondary-fixed-dim: #c2bdff;
+  --color-on-secondary: #180074;
+  --color-on-secondary-container: #d0cbff;
+  --color-on-secondary-fixed: #2800ac;
+  --color-on-secondary-fixed-variant: #452dd8;
+
+  /* Tertiary (Lime/Green) */
+  --color-tertiary: #f3ffcd;
+  --color-tertiary-dim: #b9ef00;
+  --color-tertiary-fixed: #c5fe00;
+  --color-tertiary-fixed-dim: #b9ef00;
+  --color-tertiary-container: #c5fe00;
+  --color-on-tertiary: #4f6700;
+  --color-on-tertiary-container: #485e00;
+  --color-on-tertiary-fixed: #384b00;
+  --color-on-tertiary-fixed-variant: #506900;
+
+  /* Error (Red) */
+  --color-error: #ff6e84;
+  --color-error-dim: #d73357;
+  --color-error-container: #a70138;
+  --color-on-error: #490013;
+  --color-on-error-container: #ffb2b9;
+
+  /* Outline */
+  --color-outline: #777575;
+  --color-outline-variant: #494847;
+
+  /* Inverse */
+  --color-inverse-surface: #fcf8f8;
+  --color-inverse-on-surface: #565554;
+
+  /* Fonts */
+  --font-headline: "Epilogue", sans-serif;
+  --font-body: "Inter", sans-serif;
+  --font-label: "Inter", sans-serif;
+}
+
+@layer base {
+  body {
+    background: var(--color-background);
+    color: var(--color-on-background);
+    font-family: var(--font-body);
+    min-height: 100dvh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: var(--color-tertiary-fixed);
+    color: black;
+  }
+
+  .material-symbols-outlined {
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  }
+}
+
+@layer utilities {
+  .font-headline {
+    font-family: var(--font-headline);
+  }
+
+  /* Glassmorphism */
+  .liquid-gloss {
+    background: linear-gradient(135deg, rgba(255,137,173,0.2) 0%, rgba(153,144,255,0.1) 100%);
+    backdrop-filter: blur(20px);
+  }
+
+  .glass {
+    background: rgba(14, 14, 14, 0.6);
+    backdrop-filter: blur(20px);
+  }
+
+  /* Text effects */
+  .text-gradient {
+    background: linear-gradient(to right, #ff89ad, #9990ff, #3a1ccf);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .text-glow-pink {
+    text-shadow: 0 0 10px rgba(255, 137, 173, 0.5);
+  }
+
+  .logo-gradient {
+    background: linear-gradient(to right, #ec4899, #a855f7, #84cc16);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 15px rgba(255,46,136,0.5));
+  }
+
+  /* Background blobs */
+  .bg-blob {
+    filter: blur(80px);
+    opacity: 0.4;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  /* Neon glows */
+  .glow-pink {
+    box-shadow: 0 0 20px rgba(255, 81, 146, 0.3);
+  }
+  .glow-purple {
+    box-shadow: 0 0 30px rgba(153, 144, 255, 0.2);
+  }
+  .glow-lime {
+    box-shadow: 0 0 20px rgba(197, 254, 0, 0.3);
+  }
+
+  .neon-glow-pink {
+    filter: drop-shadow(0 0 10px rgba(255, 137, 173, 0.6));
+  }
+  .neon-glow-lime {
+    filter: drop-shadow(0 0 15px rgba(197, 254, 0, 0.5));
+  }
+
+  .neon-pill-active {
+    box-shadow: 0 0 15px rgba(197, 254, 0, 0.4);
+  }
+
+  /* Price curve clip path */
+  .price-curve {
+    clip-path: polygon(0% 100%, 0% 40%, 10% 35%, 20% 45%, 30% 20%, 40% 30%, 50% 10%, 60% 25%, 70% 5%, 80% 20%, 90% 15%, 100% 0%, 100% 100%);
+  }
+
+  /* Squish interaction */
+  .squish:active {
+    transform: scale(0.95);
+    transition: transform 0.15s;
+  }
+
+  /* Scrollbar hide */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #0e0e0e; }
+::-webkit-scrollbar-thumb { background: #494847; border-radius: 3px; }

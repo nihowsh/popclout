@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Popclout Vault | Control Room</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@900&amp;family=Space+Grotesk:wght@300;400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "on-tertiary-container": "#485e00",
+              "tertiary-fixed": "#c5fe00",
+              "on-secondary-container": "#d0cbff",
+              "on-error-container": "#ffb2b9",
+              "surface-variant": "#262626",
+              "tertiary-dim": "#b9ef00",
+              "primary-container": "#ff70a0",
+              "outline": "#777575",
+              "surface-dim": "#0e0e0e",
+              "on-secondary-fixed": "#2800ac",
+              "inverse-on-surface": "#565554",
+              "surface-container-low": "#131313",
+              "surface-container-highest": "#262626",
+              "on-primary-fixed": "#000000",
+              "on-primary-fixed-variant": "#5d002c",
+              "error": "#ff6e84",
+              "inverse-primary": "#bb005e",
+              "secondary-fixed-dim": "#c2bdff",
+              "primary-dim": "#ff6a9d",
+              "primary-fixed-dim": "#ff5192",
+              "primary-fixed": "#ff70a0",
+              "on-primary-container": "#4c0022",
+              "on-surface-variant": "#adaaaa",
+              "surface": "#0e0e0e",
+              "on-surface": "#ffffff",
+              "error-container": "#a70138",
+              "on-tertiary-fixed-variant": "#506900",
+              "surface-container": "#1a1919",
+              "on-tertiary-fixed": "#384b00",
+              "primary": "#ff89ad",
+              "secondary-container": "#3a1ccf",
+              "secondary-fixed": "#d1ccff",
+              "on-tertiary": "#4f6700",
+              "on-primary": "#62002e",
+              "on-secondary-fixed-variant": "#452dd8",
+              "background": "#0e0e0e",
+              "surface-tint": "#ff89ad",
+              "on-background": "#ffffff",
+              "inverse-surface": "#fcf8f8",
+              "surface-container-high": "#201f1f",
+              "on-secondary": "#180074",
+              "surface-container-lowest": "#000000",
+              "tertiary-fixed-dim": "#b9ef00",
+              "secondary-dim": "#6b5afd",
+              "tertiary": "#f3ffcd",
+              "secondary": "#9990ff",
+              "tertiary-container": "#c5fe00",
+              "surface-bright": "#2c2c2c",
+              "outline-variant": "#494847",
+              "error-dim": "#d73357",
+              "on-error": "#490013"
+            },
+            fontFamily: {
+              "headline": ["Epilogue"],
+              "body": ["Space Grotesk"],
+              "label": ["Space Grotesk"]
+            },
+            borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>.material-symbols-outlined {
+    font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24
+    }
+.grain-overlay {
+    background-image: url(https://lh3.googleusercontent.com/aida-public/AB6AXuDTDJRJEonDFYgvrI6C8lGmvBSBluJ51475u6dyWhvT768XqzzBklZmuc1XSPvw009C28pxokvijjgLvtgdgsBM2XrDd7c8-rGiESjAsU9wg7Px2CYy9tjBV_g2J4h6C57d_8tk4RfIJZl0q4sINkYaW2t8UhasHLDDP_3K0Pkm7ZAE3ihJiEGp3j1T0mxPeJZbREhp4H2XFJ_ZfdJm_rZhsrff60UPQUe3OM-4BKnUDvIKzzSKnvKDpK6KT0IEPW8AtYY2_O0xq7Q);
+    opacity: 0.03;
+    pointer-events: none
+    }
+.liquid-mesh {
+    background: radial-gradient(circle at 20% 30%, rgba(255, 137, 173, 0.15) 0%, transparent 40%), radial-gradient(circle at 80% 70%, rgba(153, 144, 255, 0.15) 0%, transparent 40%)
+    }</style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background font-body selection:bg-primary selection:text-on-primary min-h-screen overflow-x-hidden">
+<div class="fixed inset-0 grain-overlay z-[100]"></div>
+<div class="fixed inset-0 liquid-mesh z-0"></div>
+<header class="fixed top-0 w-full z-50 bg-[#0e0e0e]/80 backdrop-blur-xl shadow-[0_0_20px_rgba(255,137,173,0.15)] flex justify-between items-center px-6 h-20 w-full">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-primary">menu</span>
+<h1 class="text-2xl font-black tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary animate-pulse font-headline uppercase">POPCLOUT</h1>
+</div>
+<div class="flex items-center gap-6">
+<nav class="hidden md:flex gap-8">
+<a class="text-primary scale-110 font-label uppercase tracking-widest text-xs font-bold transition-all duration-300" href="#">Vault</a>
+<a class="text-outline-variant hover:text-primary transition-all duration-300 font-label uppercase tracking-widest text-xs" href="#">Explore</a>
+<a class="text-outline-variant hover:text-primary transition-all duration-300 font-label uppercase tracking-widest text-xs" href="#">Boutique</a>
+</nav>
+<div class="w-10 h-10 rounded-full bg-surface-container-highest border border-outline-variant/20 flex items-center justify-center overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="close-up portrait of a digital avatar with neon highlights and futuristic streetwear" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDyj33lC9hrQumg_lblFmtdFCHz9Gya-NXHHXWHJTEwdgzWRnBA1H7sWyGCJ0q7QR4nypfIYbHOAs-K1sc5uQykmX-Z4z94sKG7WRsY0cBKJqHEtJ7uHQ02T__R49rRxk8BnDIWFMZbO6MOgFQ4L-ezAGng_EHcxdQazOIV1zH_rl0SD9m3-ueikGE-1T1gSQUQVgkEl1QewMB33Hi1vMbxqCAIJscihuljELhjeyXvPsZ5zG7WzrBRZ8xGXjxNqyehlMVSDRm8evc"/>
+</div>
+</div>
+</header>
+<main class="relative z-10 pt-32 pb-40 px-6 max-w-7xl mx-auto">
+<section class="flex flex-col lg:flex-row gap-12 items-end mb-20">
+<div class="flex-1 space-y-4">
+<div class="flex items-center gap-3 mb-6">
+<div class="relative flex h-3 w-3">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-tertiary-fixed opacity-75"></span>
+<span class="relative inline-flex rounded-full h-3 w-3 bg-tertiary-fixed shadow-[0_0_10px_#c5fe00]"></span>
+</div>
+<span class="text-tertiary-fixed font-label text-xs tracking-[0.3em] uppercase font-bold">System Active // Control Room</span>
+</div>
+<h2 class="font-headline text-5xl md:text-8xl leading-none tracking-tighter uppercase">
+                    Total Value <br/>
+<span class="text-transparent bg-clip-text bg-gradient-to-r from-primary via-secondary to-tertiary-fixed">Locked</span>
+</h2>
+</div>
+<div class="w-full lg:w-auto text-right">
+<div class="text-7xl md:text-9xl font-headline tracking-tighter text-white tabular-nums">
+                    $842.5M
+                </div>
+<div class="text-primary-dim font-label text-sm tracking-widest uppercase mt-2">
+                    +12.4% vs Last Epoch
+                </div>
+</div>
+</section>
+<section class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+<div class="md:col-span-7 bg-surface-container-low rounded-none relative overflow-hidden group">
+<div class="absolute top-0 right-0 p-6">
+<span class="text-outline-variant font-label text-[10px] tracking-[0.5em] uppercase">Security Level: Maximum</span>
+</div>
+<div class="p-8 pt-12">
+<div class="flex justify-between items-start mb-12">
+<div>
+<h3 class="font-headline text-3xl uppercase mb-2">Alpha Vault</h3>
+<p class="text-on-surface-variant font-label text-xs uppercase tracking-widest">High Volatility // High Yield</p>
+</div>
+<div class="bg-surface-container-highest p-4 rounded-full shadow-[inset_0_0_10px_rgba(0,0,0,0.5)]">
+<span class="material-symbols-outlined text-primary text-4xl" style="font-variation-settings: 'FILL' 1;">bolt</span>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-8 mb-12">
+<div class="bg-surface-container p-6 border-l-4 border-primary">
+<span class="block text-outline-variant font-label text-[10px] uppercase mb-1">APY Baseline</span>
+<span class="text-4xl font-headline text-white">42.8%</span>
+</div>
+<div class="bg-surface-container p-6 border-l-4 border-secondary">
+<span class="block text-outline-variant font-label text-[10px] uppercase mb-1">Total Staked</span>
+<span class="text-4xl font-headline text-white">12.2k</span>
+</div>
+</div>
+<button class="w-full bg-gradient-to-r from-primary via-primary-container to-secondary text-on-primary-fixed font-headline py-6 text-xl uppercase tracking-widest shadow-[0_20px_40px_rgba(255,137,173,0.3)] hover:scale-[1.02] transition-all active:scale-95 group">
+                        Enter Vault
+                        <span class="ml-4 material-symbols-outlined align-middle group-hover:translate-x-2 transition-transform">arrow_forward</span>
+</button>
+</div>
+<div class="h-1 w-full bg-gradient-to-r from-primary to-transparent opacity-50"></div>
+</div>
+<div class="md:col-span-5 flex flex-col gap-6">
+<div class="bg-surface-container-highest p-8 relative -rotate-1 group hover:rotate-0 transition-transform duration-500">
+<div class="flex items-center justify-between mb-8">
+<span class="font-label text-xs uppercase tracking-widest text-secondary font-bold">Node Rewards</span>
+<span class="material-symbols-outlined text-secondary">database</span>
+</div>
+<div class="space-y-4">
+<div class="flex justify-between items-center py-3 border-b border-outline-variant/10">
+<span class="font-label text-xs uppercase text-on-surface-variant">Unclaimed Yield</span>
+<span class="font-headline text-lg">2.44 ETH</span>
+</div>
+<div class="flex justify-between items-center py-3 border-b border-outline-variant/10">
+<span class="font-label text-xs uppercase text-on-surface-variant">Epoch Ends In</span>
+<span class="font-headline text-lg">04:12:09</span>
+</div>
+</div>
+<div class="mt-8">
+<button class="w-full py-3 bg-transparent border-2 border-secondary text-secondary font-label uppercase text-xs tracking-[0.2em] hover:bg-secondary hover:text-on-secondary transition-colors">
+                            Claim All
+                        </button>
+</div>
+</div>
+<div class="bg-surface-container-low p-8 relative overflow-hidden">
+<div class="absolute inset-0 opacity-10">
+<img class="w-full h-full object-cover grayscale" data-alt="abstract 3d visualization of blockchain nodes with connecting lines and glowing data points" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDZaxHfQ1j3Hl-YMTipTTSSoc43ZV7Y0yeQhVEUvR1vYMlEyak2_5Qn8c1lYGPYv32YdC-4ZdRpErSc-IeEMyliUu4Su4XKeXqzB4VHbPSDSzF7R1EIlkpj0fmGpcgNgrUh0nyLw7Ym7phuhqCVAgEVim3RK39O2jl9GCKSNbguWFUx-VNPohOSXUw_gSRdNAESOSfpem2CqNaUVuiMRRUZUskJMq9TV_dYbcLgCgkpA-hwMPMryUmaWF9XWECgDfuWwc0P46VTHJA"/>
+</div>
+<div class="relative z-10">
+<h4 class="font-headline text-xl uppercase mb-4 text-tertiary-fixed">Live Operations</h4>
+<div class="space-y-4">
+<div class="flex items-center gap-4">
+<div class="w-2 h-2 rounded-full bg-tertiary-fixed shadow-[0_0_8px_#c5fe00]"></div>
+<span class="text-[10px] font-label uppercase tracking-wider text-on-surface-variant">Transaction 0x42...f2 verified</span>
+</div>
+<div class="flex items-center gap-4">
+<div class="w-2 h-2 rounded-full bg-primary shadow-[0_0_8px_#ff89ad]"></div>
+<span class="text-[10px] font-label uppercase tracking-wider text-on-surface-variant">Vault rebalance initiated</span>
+</div>
+<div class="flex items-center gap-4 opacity-50">
+<div class="w-2 h-2 rounded-full bg-outline"></div>
+<span class="text-[10px] font-label uppercase tracking-wider text-on-surface-variant">Syncing distributed ledger...</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section class="mt-24 grid grid-cols-2 md:grid-cols-4 gap-4">
+<div class="bg-surface-container-low p-6 flex flex-col items-start gap-4 hover:bg-surface-container-high transition-colors cursor-crosshair">
+<span class="text-outline-variant font-label text-[10px] uppercase tracking-widest">Protocol Fee</span>
+<span class="text-3xl font-headline text-white">0.2%</span>
+</div>
+<div class="bg-surface-container-low p-6 flex flex-col items-start gap-4 hover:bg-surface-container-high transition-colors cursor-crosshair">
+<span class="text-outline-variant font-label text-[10px] uppercase tracking-widest">Governance TVL</span>
+<span class="text-3xl font-headline text-white">$42M</span>
+</div>
+<div class="bg-surface-container-low p-6 flex flex-col items-start gap-4 hover:bg-surface-container-high transition-colors cursor-crosshair">
+<span class="text-outline-variant font-label text-[10px] uppercase tracking-widest">Global Nodes</span>
+<span class="text-3xl font-headline text-white">1,024</span>
+</div>
+<div class="bg-surface-container-low p-6 flex flex-col items-start gap-4 hover:bg-surface-container-high transition-colors cursor-crosshair">
+<span class="text-outline-variant font-label text-[10px] uppercase tracking-widest">Uptime</span>
+<span class="text-3xl font-headline text-tertiary-fixed">99.9%</span>
+</div>
+</section>
+</main>
+<nav class="fixed bottom-8 left-0 w-full z-50 flex justify-around items-center px-4">
+<div class="bg-[#1a1919]/60 backdrop-blur-2xl w-[90%] max-w-md rounded-full border border-primary/10 shadow-[0_10px_40px_rgba(255,46,136,0.3)] flex justify-around items-center h-16 px-4">
+<a class="bg-gradient-to-tr from-primary to-secondary text-black rounded-full p-3 shadow-[0_0_15px_#ff89ad] scale-110 flex items-center justify-center transition-all duration-300 active:scale-90" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">bolt</span>
+</a>
+<a class="text-[#2c2c2c] p-3 hover:text-primary/50 flex items-center justify-center transition-all duration-300 hover:scale-110" href="#">
+<span class="material-symbols-outlined">explore</span>
+</a>
+<a class="text-[#2c2c2c] p-3 hover:text-primary/50 flex items-center justify-center transition-all duration-300 hover:scale-110" href="#">
+<span class="material-symbols-outlined">shop</span>
+</a>
+<a class="text-[#2c2c2c] p-3 hover:text-primary/50 flex items-center justify-center transition-all duration-300 hover:scale-110" href="#">
+<span class="material-symbols-outlined">person</span>
+</a>
+</div>
+</nav>
+</body></html>

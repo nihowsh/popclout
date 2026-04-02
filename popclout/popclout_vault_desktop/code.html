@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@700;800;900&amp;family=Inter:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "on-primary": "#62002e",
+              "on-primary-fixed-variant": "#5d002c",
+              "on-secondary": "#180074",
+              "on-primary-container": "#4c0022",
+              "surface-container-high": "#201f1f",
+              "surface-container-low": "#131313",
+              "on-tertiary-fixed-variant": "#506900",
+              "background": "#0e0e0e",
+              "primary-container": "#ff70a0",
+              "on-secondary-fixed-variant": "#452dd8",
+              "secondary-fixed-dim": "#c2bdff",
+              "surface-container": "#1a1919",
+              "on-tertiary-container": "#485e00",
+              "tertiary-fixed-dim": "#b9ef00",
+              "surface-dim": "#0e0e0e",
+              "outline-variant": "#494847",
+              "on-error": "#490013",
+              "on-tertiary-fixed": "#384b00",
+              "tertiary": "#f3ffcd",
+              "primary-fixed-dim": "#ff5192",
+              "surface-variant": "#262626",
+              "surface-container-lowest": "#000000",
+              "primary-fixed": "#ff70a0",
+              "inverse-on-surface": "#565554",
+              "tertiary-container": "#c5fe00",
+              "surface-container-highest": "#262626",
+              "surface-tint": "#ff89ad",
+              "surface-bright": "#2c2c2c",
+              "secondary": "#9990ff",
+              "on-error-container": "#ffb2b9",
+              "error-dim": "#d73357",
+              "error": "#ff6e84",
+              "on-secondary-container": "#d0cbff",
+              "on-secondary-fixed": "#2800ac",
+              "on-primary-fixed": "#000000",
+              "error-container": "#a70138",
+              "on-tertiary": "#4f6700",
+              "inverse-surface": "#fcf8f8",
+              "tertiary-dim": "#b9ef00",
+              "inverse-primary": "#bb005e",
+              "on-surface": "#ffffff",
+              "secondary-fixed": "#d1ccff",
+              "surface": "#0e0e0e",
+              "secondary-dim": "#6b5afd",
+              "primary": "#ff89ad",
+              "on-surface-variant": "#adaaaa",
+              "outline": "#777575",
+              "secondary-container": "#3a1ccf",
+              "primary-dim": "#ff6a9d",
+              "on-background": "#ffffff",
+              "tertiary-fixed": "#c5fe00"
+            },
+            fontFamily: {
+              "headline": ["Epilogue"],
+              "body": ["Inter"],
+              "label": ["Inter"]
+            },
+            borderRadius: {"DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+      body { background-color: #0e0e0e; color: #ffffff; font-family: 'Inter', sans-serif; }
+      .liquid-blob {
+        position: absolute;
+        filter: blur(80px);
+        z-index: -1;
+        opacity: 0.15;
+      }
+      .material-symbols-outlined {
+        font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      }
+      .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+      .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+      .custom-scrollbar::-webkit-scrollbar-thumb { background: #262626; border-radius: 10px; }
+    </style>
+</head>
+<body class="overflow-x-hidden">
+<!-- Background Elements -->
+<div class="liquid-blob w-[600px] h-[600px] bg-primary top-[-100px] left-[-100px] rounded-full"></div>
+<div class="liquid-blob w-[500px] h-[500px] bg-secondary bottom-[-100px] right-[-100px] rounded-full"></div>
+<div class="liquid-blob w-[400px] h-[400px] bg-tertiary top-[40%] left-[30%] rounded-full opacity-10"></div>
+<!-- TopAppBar -->
+<nav class="fixed top-0 w-full z-50 bg-neutral-950/80 backdrop-blur-xl flex justify-between items-center px-10 h-24 w-full shadow-[0_8px_32px_rgba(0,0,0,0.5)] tonal-shift bg-neutral-900/40">
+<div class="text-4xl font-black italic tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-pink-500 via-purple-500 to-lime-400 drop-shadow-[0_0_15px_rgba(255,46,136,0.5)] font-['Epilogue']">
+            POPCLOUT
+        </div>
+<div class="hidden md:flex items-center gap-12">
+<a class="font-['Epilogue'] font-black tracking-tighter uppercase text-neutral-400 hover:text-white transition-colors" href="#">Market</a>
+<a class="font-['Epilogue'] font-black tracking-tighter uppercase text-neutral-400 hover:text-white transition-colors" href="#">Live</a>
+<a class="font-['Epilogue'] font-black tracking-tighter uppercase text-lime-400 border-b-4 border-lime-400 pb-1" href="#">Vault</a>
+</div>
+<div class="flex items-center gap-6">
+<button class="material-symbols-outlined text-on-surface hover:scale-105 transition-all" data-icon="notifications">notifications</button>
+<button class="material-symbols-outlined text-on-surface hover:scale-105 transition-all" data-icon="account_balance_wallet">account_balance_wallet</button>
+<div class="w-10 h-10 rounded-full bg-gradient-to-tr from-primary to-secondary p-[2px]">
+<img alt="User profile avatar" class="w-full h-full rounded-full object-cover" data-alt="close-up of a stylish futuristic digital avatar with neon lighting accents on a dark background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC2fRetNIX2CxCAhBjIo8LYKKmi_vsvrPGaAIxBXBRgzFvHNLFVFSeB6HZ7o33t27n67dzGy7FF1KQyxlWdk4amwJD7o0-0Yabgy-om2twRjbBQSt7pcGflnjxsnhxgQJa3nfz2FHhVvheXGqry1AvHqqdtTJ7W21atIl-GIOE4qdt1pKvu9SWT6egpa7vlixOV9mnbOu4YeFnslz-htJXmOjuDFavIkfsr29M54mnUBY-Su6fhltDOXXoahi-bccyU6gOBORmDwKE"/>
+</div>
+</div>
+</nav>
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-24 h-[calc(100vh-6rem)] w-72 rounded-r-[2.5rem] bg-neutral-900/60 backdrop-blur-2xl shadow-[20px_0_40px_rgba(153,144,255,0.08)] tonal-shift bg-neutral-900 flex flex-col p-6 gap-4 z-40">
+<div class="mb-8">
+<div class="font-['Epilogue'] font-bold text-sm tracking-wide text-pink-500">PRO TERMINAL</div>
+<div class="text-on-surface-variant text-xs font-bold uppercase tracking-widest">Vol: 2.4M CLOUT</div>
+</div>
+<div class="flex flex-col gap-2">
+<a class="flex items-center gap-4 px-6 py-4 text-neutral-500 hover:bg-neutral-800/50 rounded-[1.5rem] hover:translate-x-2 transition-all duration-300 font-['Epilogue'] font-bold text-sm tracking-wide" href="#">
+<span class="material-symbols-outlined" data-icon="monitoring">monitoring</span> Terminal
+            </a>
+<a class="flex items-center gap-4 px-6 py-4 text-neutral-500 hover:bg-neutral-800/50 rounded-[1.5rem] hover:translate-x-2 transition-all duration-300 font-['Epilogue'] font-bold text-sm tracking-wide" href="#">
+<span class="material-symbols-outlined" data-icon="Grain">grain</span> Heatmap
+            </a>
+<a class="flex items-center gap-4 px-6 py-4 bg-gradient-to-r from-pink-500 to-purple-600 text-black rounded-[1.5rem] shadow-[0_0_20px_rgba(255,137,173,0.4)] font-['Epilogue'] font-bold text-sm tracking-wide" href="#">
+<span class="material-symbols-outlined" data-icon="account_balance">account_balance</span> Portfolio
+            </a>
+<a class="flex items-center gap-4 px-6 py-4 text-neutral-500 hover:bg-neutral-800/50 rounded-[1.5rem] hover:translate-x-2 transition-all duration-300 font-['Epilogue'] font-bold text-sm tracking-wide" href="#">
+<span class="material-symbols-outlined" data-icon="history">history</span> History
+            </a>
+<a class="flex items-center gap-4 px-6 py-4 text-neutral-500 hover:bg-neutral-800/50 rounded-[1.5rem] hover:translate-x-2 transition-all duration-300 font-['Epilogue'] font-bold text-sm tracking-wide" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span> Settings
+            </a>
+</div>
+<div class="mt-auto border-t border-white/5 pt-6 flex flex-col gap-2">
+<a class="flex items-center gap-4 px-6 py-3 text-neutral-500 hover:bg-neutral-800/50 rounded-[1.5rem] transition-all font-['Epilogue'] font-bold text-sm tracking-wide" href="#">
+<span class="material-symbols-outlined" data-icon="help">help</span> Support
+            </a>
+<a class="flex items-center gap-4 px-6 py-3 text-error/80 hover:bg-error/10 rounded-[1.5rem] transition-all font-['Epilogue'] font-bold text-sm tracking-wide" href="#">
+<span class="material-symbols-outlined" data-icon="logout">logout</span> Sign Out
+            </a>
+</div>
+</aside>
+<!-- Main Canvas -->
+<main class="ml-72 pt-32 px-12 pb-12 min-h-screen">
+<div class="grid grid-cols-12 gap-8 items-start">
+<!-- Left Side: Vault Headline & Stats -->
+<div class="col-span-12 lg:col-span-4 flex flex-col gap-10">
+<div class="relative">
+<h1 class="font-headline font-black text-[6rem] leading-[0.9] tracking-tighter uppercase -ml-2 text-white">
+                        THE <br/> <span class="text-transparent bg-clip-text bg-gradient-to-b from-primary to-secondary">VAULT</span>
+</h1>
+<div class="absolute -top-4 -right-4 w-24 h-24 bg-tertiary/20 blur-2xl rounded-full"></div>
+</div>
+<div class="surface-container-low p-8 rounded-lg flex flex-col gap-6 shadow-[0_0_40px_rgba(153,144,255,0.05)] border-l-4 border-tertiary">
+<div>
+<div class="text-on-surface-variant uppercase text-xs font-bold tracking-[0.2em] mb-1">Total Value Locked</div>
+<div class="text-5xl font-headline font-extrabold">$24,842,019.00</div>
+</div>
+<div class="h-32 w-full relative">
+<!-- Simulated Sparkline Graph -->
+<svg class="w-full h-full" viewbox="0 0 100 30">
+<defs>
+<lineargradient id="lineGrad" x1="0%" x2="100%" y1="0%" y2="0%">
+<stop offset="0%" style="stop-color:#ff89ad;stop-opacity:1"></stop>
+<stop offset="100%" style="stop-color:#c5fe00;stop-opacity:1"></stop>
+</lineargradient>
+</defs>
+<path class="drop-shadow-[0_0_5px_rgba(197,254,0,0.5)]" d="M0,25 Q10,5 20,20 T40,10 T60,22 T80,5 T100,15" fill="none" stroke="url(#lineGrad)" stroke-width="2"></path>
+</svg>
+</div>
+<div class="grid grid-cols-2 gap-4">
+<div class="bg-surface-container p-4 rounded-md">
+<div class="text-xs text-on-surface-variant font-bold uppercase mb-1">APY Yield</div>
+<div class="text-2xl font-black text-tertiary">142.4%</div>
+</div>
+<div class="bg-surface-container p-4 rounded-md">
+<div class="text-xs text-on-surface-variant font-bold uppercase mb-1">Stakers</div>
+<div class="text-2xl font-black text-primary">12,840</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Center: Staking Terminal -->
+<div class="col-span-12 lg:col-span-5 relative">
+<div class="surface-container p-10 rounded-lg shadow-[0_20px_60px_rgba(0,0,0,0.8)] border border-white/5 relative z-10">
+<div class="flex justify-between items-center mb-10">
+<h2 class="font-headline font-extrabold text-2xl uppercase tracking-tight">STAKING TERMINAL</h2>
+<span class="bg-secondary/20 text-secondary text-[10px] font-black px-3 py-1 rounded-full border border-secondary/30">ALPHA ACCESS</span>
+</div>
+<div class="space-y-8">
+<div>
+<label class="block text-xs font-bold text-on-surface-variant uppercase mb-3 tracking-widest">Asset to Stake</label>
+<div class="bg-surface-container-highest p-6 rounded-md flex items-center justify-between border border-white/5 hover:border-primary/50 transition-all cursor-pointer">
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center font-black text-black">C</div>
+<div>
+<div class="font-bold">CLOUT Token</div>
+<div class="text-xs text-on-surface-variant">Balance: 4,500.00</div>
+</div>
+</div>
+<span class="material-symbols-outlined">expand_more</span>
+</div>
+</div>
+<div>
+<label class="block text-xs font-bold text-on-surface-variant uppercase mb-3 tracking-widest">Amount</label>
+<div class="relative group">
+<input class="w-full bg-surface-container-highest border-none rounded-md p-6 text-3xl font-black placeholder:text-white/10 focus:ring-0 focus:outline-none transition-all" placeholder="0.00" type="number"/>
+<div class="absolute bottom-0 left-0 w-0 h-[2px] bg-tertiary transition-all duration-500 group-focus-within:w-full shadow-[0_0_10px_#c5fe00]"></div>
+<button class="absolute right-6 top-1/2 -translate-y-1/2 text-primary font-black uppercase text-xs tracking-widest hover:text-white transition-colors">MAX</button>
+</div>
+</div>
+<div class="grid grid-cols-4 gap-2">
+<button class="bg-surface-container-low py-3 rounded-md text-[10px] font-bold text-on-surface-variant hover:bg-primary-dim hover:text-black transition-all">30 DAYS</button>
+<button class="bg-primary/20 py-3 rounded-md text-[10px] font-bold text-primary border border-primary/40">90 DAYS</button>
+<button class="bg-surface-container-low py-3 rounded-md text-[10px] font-bold text-on-surface-variant hover:bg-primary-dim hover:text-black transition-all">180 DAYS</button>
+<button class="bg-surface-container-low py-3 rounded-md text-[10px] font-bold text-on-surface-variant hover:bg-primary-dim hover:text-black transition-all">365 DAYS</button>
+</div>
+<button class="w-full py-6 rounded-md bg-gradient-to-r from-primary to-secondary text-black font-headline font-black text-xl tracking-tighter hover:scale-[1.02] active:scale-[0.98] transition-all shadow-[0_0_30px_rgba(255,137,173,0.4)] hover:shadow-[0_0_40px_rgba(197,254,0,0.4)]">
+                            STAKE CLOUT
+                        </button>
+<div class="flex justify-between text-[11px] font-bold text-on-surface-variant uppercase tracking-widest">
+<span>Estimated Return</span>
+<span class="text-tertiary">+ 640.20 CLOUT</span>
+</div>
+</div>
+</div>
+<!-- Asymmetric overlap element -->
+<div class="absolute -bottom-6 -left-6 bg-tertiary p-6 rounded-lg text-black font-black rotate-[-5deg] z-20 shadow-2xl">
+                    VAULT STATUS: ACTIVE
+                </div>
+</div>
+<!-- Right Side: Exclusive Rewards -->
+<div class="col-span-12 lg:col-span-3 flex flex-col gap-6">
+<h3 class="font-headline font-black text-xl uppercase tracking-widest mb-2 border-b-4 border-white inline-block w-fit">EXCLUSIVE REWARDS</h3>
+<div class="space-y-6">
+<!-- Reward Card 1 -->
+<div class="group surface-container-high p-6 rounded-lg hover:translate-x-2 transition-all duration-300 relative overflow-hidden">
+<div class="absolute top-0 right-0 w-32 h-32 bg-secondary/10 blur-3xl -z-10 group-hover:bg-secondary/30 transition-all"></div>
+<div class="flex items-center gap-4 mb-4">
+<span class="material-symbols-outlined text-secondary" data-icon="diamond" style="font-variation-settings: 'FILL' 1;">diamond</span>
+<div class="font-bold text-lg">DIAMOND TIER</div>
+</div>
+<p class="text-sm text-on-surface-variant mb-4">Access to private seed rounds and direct revenue sharing from the protocol fees.</p>
+<div class="h-1 w-full bg-white/5 rounded-full">
+<div class="h-full bg-secondary w-3/4 rounded-full"></div>
+</div>
+<div class="mt-2 text-[10px] font-bold uppercase tracking-widest text-secondary">Locked (Stake 50k CLOUT)</div>
+</div>
+<!-- Reward Card 2 -->
+<div class="group surface-container-high p-6 rounded-lg hover:translate-x-2 transition-all duration-300 relative overflow-hidden border-2 border-primary/20">
+<div class="absolute top-0 right-0 w-32 h-32 bg-primary/10 blur-3xl -z-10"></div>
+<div class="flex items-center gap-4 mb-4">
+<span class="material-symbols-outlined text-primary" data-icon="auto_awesome" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+<div class="font-bold text-lg">ALPHA CHAT</div>
+</div>
+<p class="text-sm text-on-surface-variant mb-4">Real-time trading signals from whales and core development contributors.</p>
+<button class="w-full py-2 bg-surface-container-highest rounded-md text-[10px] font-black uppercase tracking-widest hover:bg-primary hover:text-black transition-all">ENTER CHAT</button>
+</div>
+<!-- Reward Card 3 -->
+<div class="surface-container-high p-6 rounded-lg relative opacity-50 grayscale hover:grayscale-0 transition-all">
+<div class="flex items-center gap-4 mb-4">
+<span class="material-symbols-outlined text-tertiary" data-icon="rocket_launch">rocket_launch</span>
+<div class="font-bold text-lg">INCUBATOR</div>
+</div>
+<p class="text-sm text-on-surface-variant mb-4">Early-stage funding for your own Clout projects and mentorship.</p>
+<div class="mt-2 text-[10px] font-bold uppercase tracking-widest text-on-surface-variant italic">Coming Soon</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Footer / Global Stats Ticker -->
+<footer class="mt-24 border-t border-white/5 pt-12">
+<div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+<div class="col-span-1 md:col-span-2">
+<div class="text-3xl font-headline font-black italic tracking-tighter text-on-surface mb-4">POPCLOUT</div>
+<p class="text-on-surface-variant text-sm max-w-sm">The leading edge of social finance. Aggressive yields, brutalist design, and the alpha you need to win the clout game.</p>
+</div>
+<div>
+<div class="text-xs font-bold uppercase tracking-widest text-primary mb-4">NETWORK</div>
+<ul class="space-y-2 text-sm text-on-surface-variant font-bold">
+<li class="hover:text-white transition-colors cursor-pointer">Live Node Status</li>
+<li class="hover:text-white transition-colors cursor-pointer">Protocol Governance</li>
+<li class="hover:text-white transition-colors cursor-pointer">Developer API</li>
+</ul>
+</div>
+<div>
+<div class="text-xs font-bold uppercase tracking-widest text-tertiary mb-4">RESOURCES</div>
+<ul class="space-y-2 text-sm text-on-surface-variant font-bold">
+<li class="hover:text-white transition-colors cursor-pointer">Whitepaper 2.0</li>
+<li class="hover:text-white transition-colors cursor-pointer">Audit Report</li>
+<li class="hover:text-white transition-colors cursor-pointer">Brand Kit</li>
+</ul>
+</div>
+</div>
+</footer>
+</main>
+<!-- Floating Scribble Decoration -->
+<div class="fixed bottom-20 left-10 pointer-events-none opacity-20">
+<svg fill="none" height="100" viewbox="0 0 200 100" width="200" xmlns="http://www.w3.org/2000/svg">
+<path d="M5 50C20 20 40 80 60 50C80 20 100 80 120 50C140 20 160 80 195 50" stroke="#c5fe00" stroke-linecap="round" stroke-width="4"></path>
+</svg>
+</div>
+</body></html>

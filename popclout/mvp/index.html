@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>POPCLOUT | Trade Attention</title>
+    <link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@400;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <style>
+      /* ── Loading Screen ── */
+      #app-loader {
+        position: fixed;
+        inset: 0;
+        z-index: 99999;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: #0a0a0a;
+        transition: opacity 0.5s ease, visibility 0.5s ease;
+      }
+      #app-loader.hide {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+
+      /* Logo text */
+      .loader-logo {
+        font-family: 'Epilogue', sans-serif;
+        font-weight: 900;
+        font-size: clamp(2.4rem, 6vw, 3.6rem);
+        letter-spacing: 0.06em;
+        background: linear-gradient(135deg, #ec4899, #a855f7, #84cc16);
+        background-size: 200% 200%;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        animation: loaderGradientShift 3s ease infinite, loaderPulse 2s ease-in-out infinite;
+        user-select: none;
+      }
+
+      /* Subtle tagline */
+      .loader-tagline {
+        font-family: 'Inter', sans-serif;
+        font-size: 0.8rem;
+        font-weight: 500;
+        letter-spacing: 0.25em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.25);
+        margin-top: 0.75rem;
+        animation: loaderFadeIn 1.2s ease 0.3s both;
+      }
+
+      /* Loading bar container */
+      .loader-bar-track {
+        margin-top: 2.5rem;
+        width: clamp(140px, 30vw, 220px);
+        height: 3px;
+        border-radius: 3px;
+        background: rgba(255, 255, 255, 0.06);
+        overflow: hidden;
+        animation: loaderFadeIn 1s ease 0.5s both;
+      }
+
+      /* Animated bar fill */
+      .loader-bar-fill {
+        height: 100%;
+        border-radius: 3px;
+        background: linear-gradient(90deg, #ec4899, #a855f7, #84cc16);
+        background-size: 200% 100%;
+        animation: loaderBarSweep 1.6s ease-in-out infinite, loaderGradientShift 3s ease infinite;
+      }
+
+      /* Glow ring behind logo */
+      .loader-glow {
+        position: absolute;
+        width: 260px;
+        height: 260px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(168, 85, 247, 0.12) 0%, transparent 70%);
+        animation: loaderGlowPulse 2.5s ease-in-out infinite;
+        pointer-events: none;
+      }
+
+      /* ── Keyframes ── */
+      @keyframes loaderGradientShift {
+        0%, 100% { background-position: 0% 50%; }
+        50%      { background-position: 100% 50%; }
+      }
+
+      @keyframes loaderPulse {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50%      { opacity: 0.85; transform: scale(1.03); }
+      }
+
+      @keyframes loaderGlowPulse {
+        0%, 100% { opacity: 0.5; transform: scale(1); }
+        50%      { opacity: 1; transform: scale(1.15); }
+      }
+
+      @keyframes loaderBarSweep {
+        0%   { width: 0%;   margin-left: 0; }
+        50%  { width: 70%;  margin-left: 15%; }
+        100% { width: 0%;   margin-left: 100%; }
+      }
+
+      @keyframes loaderFadeIn {
+        from { opacity: 0; transform: translateY(6px); }
+        to   { opacity: 1; transform: translateY(0); }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Loading screen (pure HTML/CSS, shows before React) -->
+    <div id="app-loader" aria-label="Loading">
+      <div class="loader-glow"></div>
+      <div class="loader-logo">POPCLOUT</div>
+      <div class="loader-tagline">Trade Attention</div>
+      <div class="loader-bar-track">
+        <div class="loader-bar-fill"></div>
+      </div>
+    </div>
+
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

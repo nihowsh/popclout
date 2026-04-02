@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>POPCLOUT | Trade Attention</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&amp;family=Be+Vietnam+Pro:wght@100..900&amp;family=Lexend:wght@100..900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "error-container": "#a70138",
+              "primary": "#ff7cf5",
+              "primary-fixed": "#ff5af9",
+              "inverse-primary": "#aa00aa",
+              "secondary-dim": "#b7e500",
+              "on-error": "#490013",
+              "inverse-on-surface": "#565555",
+              "surface-container-low": "#131313",
+              "background": "#0e0e0e",
+              "on-secondary": "#455900",
+              "tertiary-fixed-dim": "#b190ff",
+              "on-tertiary-fixed": "#1f0052",
+              "surface-container-highest": "#262626",
+              "outline-variant": "#484847",
+              "on-tertiary": "#290067",
+              "primary-fixed-dim": "#ff1cfe",
+              "on-error-container": "#ffb2b9",
+              "tertiary-fixed": "#bda1ff",
+              "surface-bright": "#2c2c2c",
+              "surface-container": "#1a1919",
+              "surface-container-high": "#201f1f",
+              "on-secondary-container": "#efffbc",
+              "surface-tint": "#ff7cf5",
+              "on-tertiary-fixed-variant": "#4700a7",
+              "error-dim": "#d73357",
+              "secondary-fixed": "#c3f400",
+              "surface-dim": "#0e0e0e",
+              "on-primary-fixed-variant": "#540054",
+              "on-surface": "#ffffff",
+              "tertiary-container": "#7000ff",
+              "on-secondary-fixed-variant": "#4e6300",
+              "secondary": "#c3f400",
+              "outline": "#767575",
+              "on-primary": "#580058",
+              "inverse-surface": "#fcf9f8",
+              "surface-variant": "#262626",
+              "on-secondary-fixed": "#354500",
+              "primary-container": "#ff5af9",
+              "secondary-fixed-dim": "#b7e500",
+              "on-primary-container": "#440044",
+              "surface": "#0e0e0e",
+              "tertiary": "#ac89ff",
+              "error": "#ff6e84",
+              "secondary-container": "#506600",
+              "on-tertiary-container": "#f8f1ff",
+              "on-primary-fixed": "#000000",
+              "on-background": "#ffffff",
+              "tertiary-dim": "#874cff",
+              "on-surface-variant": "#adaaaa"
+            },
+            fontFamily: {
+              "headline": ["Space Grotesk"],
+              "body": ["Be Vietnam Pro"],
+              "label": ["Lexend"]
+            },
+            borderRadius: {"DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>.material-symbols-outlined {
+    font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24
+    }
+.glass-panel {
+    background: rgba(38, 38, 38, 0.6);
+    backdrop-filter: blur(24px)
+    }
+.noise-overlay {
+    background-image: url(https://lh3.googleusercontent.com/aida-public/AB6AXuCnDX2fuVRgkCHHJj0AeQ3TSH1ptCJP4zbvw3DjstGM7h4HNsQWZhEkAM9Rn-lCFvZih1UxD29649drfqRr_lotaxCFKTnyd6obKxl_HOZG1jspnPDP7kZrwef5H1OgRnFaDcR3F64Cxn3Jn2oZzFsIbD1Rm9hPtOKj52hLF1tM65gN9PZHtY3yhiweYJ69bosrDmII0mg3vxvKT5KguaTllnjz7vjh_8XOrfIVes0MoYTbDNj_f6T34eVL88m4_igRWIgqfDdjW-k);
+    opacity: 0.05
+    }
+.liquid-gradient {
+    background: linear-gradient(135deg, #ff7cf5 0%, #7000ff 100%)
+    }
+.glow-pulse {
+    box-shadow: 0 0 20px rgba(255, 124, 245, 0.4)
+    }
+.ticker-scroll {
+    animation: scroll 30s linear infinite
+    }
+@keyframes scroll {
+    0% {
+        transform: translateX(0);
+        } 100% {
+        transform: translateX(-50%);
+        }
+    }
+.floating {
+    animation: float 4s ease-in-out infinite
+    }
+@keyframes float {
+    0%, 100% {
+        transform: translateY(0);
+        } 50% {
+        transform: translateY(-10px);
+        }
+    }</style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background font-body overflow-x-hidden selection:bg-secondary selection:text-on-secondary">
+<!-- Atmospheric Noise & Blobs -->
+<div class="fixed inset-0 pointer-events-none z-0">
+<div class="noise-overlay absolute inset-0"></div>
+<div class="absolute top-[-10%] left-[-5%] w-[50%] h-[50%] bg-tertiary-container/20 rounded-full blur-[120px]"></div>
+<div class="absolute bottom-[-10%] right-[-5%] w-[40%] h-[40%] bg-primary/10 rounded-full blur-[120px]"></div>
+</div>
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full flex justify-between items-center px-6 py-4 bg-[#0e0e0e]/80 backdrop-blur-xl z-50 shadow-[0_4px_20px_rgba(112,0,255,0.2)]">
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 rounded-full bg-secondary shadow-[0_0_15px_rgba(195,244,0,0.5)] flex items-center justify-center overflow-hidden">
+<img alt="User Avatar" class="w-full h-full object-cover" data-alt="Stylized 3D avatar of a trendy user with neon highlights and reflective streetwear sunglasses on a dark background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBdgwFaV4N-yUygvUDJyq1VddZtPRRsB4rxw9YRLKN0-gysfGojWSost1KCPiXJ_xuKYJgaaCJp22_OxTt8wnbp7-uS-C1YpMuYJIg93mHzEaio_f8hnj01RIs9j7r5rLItIcjHSPG4KEBKTH_4I-YWTuDEhyht7qM1HVMpjk8ikYBB_xpDDCrf3GcEO1oJExK8nI-lyRkuiW8JHl8wEZKoj4E9btI9q8nISZ2JSuEbqLxca-HpPnKjAD3FcUvrhJ3AzZUKVphl9p4"/>
+</div>
+<h1 class="text-2xl font-black italic bg-gradient-to-r from-[#ff7cf5] to-[#7000ff] bg-clip-text text-transparent drop-shadow-[0_0_10px_rgba(255,124,245,0.5)] font-headline tracking-tighter uppercase">POPCLOUT</h1>
+</div>
+<nav class="hidden md:flex items-center gap-8">
+<a class="font-headline tracking-tighter uppercase font-bold text-[#c3f400] scale-110 transition-all duration-200" href="#">Home</a>
+<a class="font-headline tracking-tighter uppercase font-bold text-[#484847] hover:text-[#ff7cf5] transition-all duration-200" href="#">Market</a>
+<a class="font-headline tracking-tighter uppercase font-bold text-[#484847] hover:text-[#ff7cf5] transition-all duration-200" href="#">Drops</a>
+<a class="font-headline tracking-tighter uppercase font-bold text-[#484847] hover:text-[#ff7cf5] transition-all duration-200" href="#">Vault</a>
+</nav>
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-[#ff7cf5] text-2xl cursor-pointer hover:scale-110 transition-transform">sensors</span>
+<button class="hidden lg:block bg-secondary text-on-secondary px-6 py-2 rounded-full font-label font-bold uppercase tracking-widest text-xs hover:scale-105 active:scale-95 transition-all">Connect Wallet</button>
+</div>
+</header>
+<main class="relative z-10 pt-24 pb-32">
+<!-- Hero Section -->
+<section class="relative min-h-[707px] flex flex-col items-center justify-center px-6 text-center overflow-hidden">
+<div class="absolute -top-24 -left-24 w-96 h-96 bg-primary/20 rounded-full blur-[100px] floating"></div>
+<div class="relative z-10 max-w-6xl mx-auto">
+<div class="inline-block px-4 py-1 mb-6 rounded-full border border-primary/30 bg-primary/10 -rotate-2">
+<span class="font-label text-xs font-bold text-primary uppercase tracking-[0.2em]">The Evolution of Social Capital</span>
+</div>
+<h2 class="text-7xl md:text-[10rem] font-headline font-black leading-[0.8] tracking-tighter uppercase mb-8">
+                    TRADE<br/>
+<span class="bg-gradient-to-r from-primary via-tertiary to-secondary bg-clip-text text-transparent italic">ATTENTION</span>
+</h2>
+<p class="max-w-xl mx-auto text-lg text-on-surface-variant font-body mb-12">
+                    Stop scrolling for free. Monetize your influence, trade creator clout, and ride the volatility of global trends in real-time.
+                </p>
+<div class="flex flex-col sm:flex-row items-center justify-center gap-6">
+<button class="group relative px-10 py-5 bg-primary text-on-primary rounded-full font-headline text-xl font-extrabold uppercase tracking-tighter transition-all hover:scale-110 active:scale-95 glow-pulse overflow-hidden">
+<span class="relative z-10">Start Trading</span>
+<div class="absolute inset-0 bg-gradient-to-r from-white/0 via-white/30 to-white/0 -translate-x-full group-hover:translate-x-full transition-transform duration-500"></div>
+</button>
+<button class="px-10 py-5 bg-surface-container-highest border border-outline-variant/20 text-on-surface rounded-full font-headline text-xl font-extrabold uppercase tracking-tighter hover:bg-surface-variant transition-all">
+                        View Live Feed
+                    </button>
+</div>
+</div>
+<!-- Floating Elements (Controlled Chaos) -->
+<div class="absolute top-1/4 right-10 w-32 h-32 bg-secondary/20 rounded-xl rotate-12 blur-sm hidden lg:block"></div>
+<div class="absolute bottom-1/4 left-10 w-24 h-24 border-2 border-primary/30 rounded-full -rotate-12 hidden lg:block"></div>
+</section>
+<!-- Live Ticker -->
+<div class="w-full bg-surface-container-low py-4 border-y border-outline-variant/10 overflow-hidden">
+<div class="flex whitespace-nowrap ticker-scroll items-center gap-12">
+<div class="flex items-center gap-3">
+<span class="font-label text-sm font-bold text-secondary">@ELON_MUSK</span>
+<span class="font-label text-sm text-on-surface">$24,102.50</span>
+<span class="text-secondary material-symbols-outlined text-xs">trending_up</span>
+<span class="text-secondary font-label text-xs">+12.4%</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="font-label text-sm font-bold text-error">@MRBEAST</span>
+<span class="font-label text-sm text-on-surface">$18,450.12</span>
+<span class="text-error material-symbols-outlined text-xs">trending_down</span>
+<span class="text-error font-label text-xs">-2.1%</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="font-label text-sm font-bold text-secondary">@TAYLOR_SWIFT</span>
+<span class="font-label text-sm text-on-surface">$45,900.00</span>
+<span class="text-secondary material-symbols-outlined text-xs">trending_up</span>
+<span class="text-secondary font-label text-xs">+5.8%</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="font-label text-sm font-bold text-secondary">@VITALIK_B</span>
+<span class="font-label text-sm text-on-surface">$12,001.20</span>
+<span class="text-secondary material-symbols-outlined text-xs">trending_up</span>
+<span class="text-secondary font-label text-xs">+22.1%</span>
+</div>
+<!-- Duplicate for seamless scroll -->
+<div class="flex items-center gap-3">
+<span class="font-label text-sm font-bold text-secondary">@ELON_MUSK</span>
+<span class="font-label text-sm text-on-surface">$24,102.50</span>
+<span class="text-secondary material-symbols-outlined text-xs">trending_up</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="font-label text-sm font-bold text-error">@MRBEAST</span>
+<span class="font-label text-sm text-on-surface">$18,450.12</span>
+</div>
+</div>
+</div>
+<!-- Trending Section -->
+<section class="py-24 px-6">
+<div class="max-w-7xl mx-auto">
+<div class="flex justify-between items-end mb-12">
+<div>
+<h3 class="text-4xl md:text-6xl font-headline font-black uppercase tracking-tighter">Trending <span class="text-secondary italic">Now</span></h3>
+<p class="text-on-surface-variant font-body">Real-time heat map of social dominance.</p>
+</div>
+<button class="text-primary font-label text-sm uppercase tracking-widest font-bold border-b-2 border-primary/20 pb-1 hover:border-primary transition-all">View All Markets</button>
+</div>
+<div class="flex overflow-x-auto pb-12 gap-8 scrollbar-hide snap-x">
+<!-- Card 1 -->
+<div class="flex-shrink-0 w-80 snap-center group">
+<div class="relative bg-surface-container rounded-lg p-6 transition-all duration-300 group-hover:-translate-y-4 group-hover:shadow-[0_20px_50px_rgba(255,124,245,0.25)] border border-transparent group-hover:border-primary/20">
+<div class="absolute -top-3 -right-3 bg-secondary text-on-secondary text-[10px] font-black px-3 py-1 rounded-full uppercase rotate-12 z-20 shadow-lg">Mooning</div>
+<div class="w-full aspect-square rounded-md overflow-hidden mb-6 bg-surface-container-highest relative">
+<img alt="Asset" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500" data-alt="Abstract digital artwork of liquid neon shapes flowing through a dark void with glowing pink and purple light trails" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBmd_G7ygLi1xZDMEJDWxRQObt2hkiPT6EIUbpUmhZdzQxm5FL2VC-w5qbNfLCpne3yZcR_mQXRqS31Zkh0HCpGyL8Lr7cyssqCZmMRIH8_ugytiZ27pCk2-PYiCEAHA-gBud5SV6jty3__OCVLLaS-oQ8p63XIdeEXTZoFiQwoWUikS2F-HvQTVm5DiI2Vqv_t-4KHWeraYB6hkwUdKXiELejUtf-d3v6Hlew-U39CAPsUgw-9CoJu3uvfrp3g5iagAnqU9ubPSqY"/>
+</div>
+<div class="flex justify-between items-start mb-4">
+<div>
+<h4 class="font-headline font-bold text-xl uppercase tracking-tighter">@PixelGawd</h4>
+<span class="font-label text-[10px] text-on-surface-variant uppercase tracking-widest">Digital Artist</span>
+</div>
+<div class="text-right">
+<p class="font-label text-secondary font-black text-lg">$4,200.69</p>
+<p class="font-label text-[10px] text-secondary/70">+142% (24H)</p>
+</div>
+</div>
+<button class="w-full py-3 bg-white/5 group-hover:bg-primary group-hover:text-on-primary transition-colors rounded-full font-label text-xs font-bold uppercase tracking-widest">Market Buy</button>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="flex-shrink-0 w-80 snap-center group">
+<div class="relative bg-surface-container rounded-lg p-6 transition-all duration-300 group-hover:-translate-y-4 group-hover:shadow-[0_20px_50px_rgba(112,0,255,0.25)] border border-transparent group-hover:border-tertiary/20">
+<div class="w-full aspect-square rounded-md overflow-hidden mb-6 bg-surface-container-highest relative">
+<img alt="Asset" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500" data-alt="High-tech glowing circuit patterns on a sleek dark surface with cyan and magenta neon light reflections" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDVGVS5HYBfcOGVpggEPTsg-mc1YT3MawuxZLgGSPTl-9Fbk80SAJ5cf9snenzPiu_rovZggfZpdX7GVGHrsoXobETrDz_lqm8twSNcTNoCgT5LIrEG2nz6--_B7YALUwsLn54A9KgY4hhoETQiF_IMnxbG1He9DYIUY29JSgxbQSNTd7R900jvnx2PsV_ayd1X9zoZxtSXeN5-1Kh4OWatfFXSjj5rP7WlD6tX852WxEAFtuXcpA4R4Hx8NBjHQq6I4sZLJF5pDs0"/>
+</div>
+<div class="flex justify-between items-start mb-4">
+<div>
+<h4 class="font-headline font-bold text-xl uppercase tracking-tighter">@CodeSlayer</h4>
+<span class="font-label text-[10px] text-on-surface-variant uppercase tracking-widest">Tech Creator</span>
+</div>
+<div class="text-right">
+<p class="font-label text-on-surface font-black text-lg">$1,890.00</p>
+<p class="font-label text-[10px] text-error/70">-4.2% (24H)</p>
+</div>
+</div>
+<button class="w-full py-3 bg-white/5 group-hover:bg-tertiary group-hover:text-on-tertiary transition-colors rounded-full font-label text-xs font-bold uppercase tracking-widest">Market Buy</button>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="flex-shrink-0 w-80 snap-center group">
+<div class="relative bg-surface-container rounded-lg p-6 transition-all duration-300 group-hover:-translate-y-4 group-hover:shadow-[0_20px_50px_rgba(195,244,0,0.25)] border border-transparent group-hover:border-secondary/20">
+<div class="absolute -top-3 -left-3 bg-primary text-on-primary text-[10px] font-black px-3 py-1 rounded-full uppercase -rotate-6 z-20 shadow-lg">New Drop</div>
+<div class="w-full aspect-square rounded-md overflow-hidden mb-6 bg-surface-container-highest relative">
+<img alt="Asset" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500" data-alt="Macro photography of shimmering liquid crystals with vibrant spectrum colors and sharp geometric light refractions" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC0CBZbXYw_Qzmi00zR7hseOGG0vdYjt9U2qbNMP2TdOLsbNWz7LDko2yW1El1TFy4MNi9O06KkhBL7ejxYTT7zDPu8AU6h1SGivPdq6oZEn4kmdqDB0BrtLLPocA9c6Tjm65yPoZq93fIGlr1d4zn3UUAB-etUvlJV2EQqAXKFAc1GUG8uX5hHvFnzMVo8tUa7coNrN6AlQ-x4TRvA99PjijQicFx-LBIu32xMKxpoNcucK9H_1P6Ly-qfp8ENZ3xxJC90C-90v1U"/>
+</div>
+<div class="flex justify-between items-start mb-4">
+<div>
+<h4 class="font-headline font-bold text-xl uppercase tracking-tighter">@SynthWave</h4>
+<span class="font-label text-[10px] text-on-surface-variant uppercase tracking-widest">Producer</span>
+</div>
+<div class="text-right">
+<p class="font-label text-secondary font-black text-lg">$942.10</p>
+<p class="font-label text-[10px] text-secondary/70">+88.1% (24H)</p>
+</div>
+</div>
+<button class="w-full py-3 bg-white/5 group-hover:bg-secondary group-hover:text-on-secondary transition-colors rounded-full font-label text-xs font-bold uppercase tracking-widest">Market Buy</button>
+</div>
+</div>
+<!-- Card 4 -->
+<div class="flex-shrink-0 w-80 snap-center group">
+<div class="relative bg-surface-container rounded-lg p-6 transition-all duration-300 group-hover:-translate-y-4 border border-transparent group-hover:border-outline-variant/20">
+<div class="w-full aspect-square rounded-md overflow-hidden mb-6 bg-surface-container-highest relative">
+<img alt="Asset" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500" data-alt="Futuristic architectural interior with organic curved walls and minimalist neon lighting in a deep obsidian finish" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDNfeLV2VFd9ZM56WSccgw7CAtp65yTf4YNmqW-TeWOBr5evZd-BmcxNeZPB-5EtmFrHdvnmnSJGnvpqWAIBdaeRgbAo3MpfE-r16fsZHKfjUh3NTIvHrEOWH5OlIR9iQ9LNdb-lX3QZoJXu_6j49SlMxH0OXvLGFLsQpotXOZGJEqWV7S4scw9XmOdjE4uIXlv80IS6xkPqVmH0Qt_7U8unfyYfpkSX1Bp8B78TB8ERBJCHRbHX75xmfmsX4yNFNR5TrpIXc2Iiq4"/>
+</div>
+<div class="flex justify-between items-start mb-4">
+<div>
+<h4 class="font-headline font-bold text-xl uppercase tracking-tighter">@ZenMode</h4>
+<span class="font-label text-[10px] text-on-surface-variant uppercase tracking-widest">Thought Leader</span>
+</div>
+<div class="text-right">
+<p class="font-label text-on-surface font-black text-lg">$5,600.00</p>
+<p class="font-label text-[10px] text-on-surface-variant">0.0% (24H)</p>
+</div>
+</div>
+<button class="w-full py-3 bg-white/5 rounded-full font-label text-xs font-bold uppercase tracking-widest hover:bg-white/10">Market Buy</button>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Bento Grid Stats Section -->
+<section class="px-6 py-24 bg-[#131313]">
+<div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 grid-rows-2 gap-6 h-auto md:h-[600px]">
+<div class="md:col-span-2 md:row-span-2 glass-panel rounded-lg p-10 flex flex-col justify-between border border-primary/10 overflow-hidden relative">
+<div class="absolute top-0 right-0 p-8">
+<span class="material-symbols-outlined text-8xl text-primary/10 select-none">bar_chart</span>
+</div>
+<div>
+<span class="font-label text-xs font-bold text-primary uppercase tracking-widest mb-4 block">Ecosystem Health</span>
+<h3 class="text-5xl font-headline font-black uppercase tracking-tighter mb-6 leading-none">Global Attention<br/>Market Cap</h3>
+</div>
+<div>
+<p class="text-[6rem] font-headline font-black text-secondary leading-none tracking-tighter">$1.4B</p>
+<p class="font-label text-on-surface-variant mt-4">+12.4% in the last 24 hours. Volatility is high.</p>
+</div>
+</div>
+<div class="md:col-span-1 glass-panel rounded-lg p-8 flex flex-col justify-between border border-secondary/10">
+<span class="font-label text-xs font-bold text-secondary uppercase tracking-widest">Active Traders</span>
+<div>
+<p class="text-4xl font-headline font-bold uppercase tracking-tighter">842K</p>
+<div class="w-full h-1 bg-surface-variant rounded-full mt-4 overflow-hidden">
+<div class="w-3/4 h-full bg-secondary"></div>
+</div>
+</div>
+</div>
+<div class="md:col-span-1 glass-panel rounded-lg p-8 flex flex-col justify-between border border-tertiary/10 bg-tertiary-container/10">
+<span class="font-label text-xs font-bold text-tertiary uppercase tracking-widest">Avg Clout Multiplier</span>
+<p class="text-4xl font-headline font-bold uppercase tracking-tighter">18.5X</p>
+</div>
+<div class="md:col-span-2 glass-panel rounded-lg p-8 flex items-center justify-between border border-outline-variant/10 overflow-hidden">
+<div class="relative z-10">
+<span class="font-label text-xs font-bold text-on-surface-variant uppercase tracking-widest">New Listing</span>
+<h4 class="text-2xl font-headline font-bold uppercase tracking-tighter mt-2">The Algorithm™</h4>
+<p class="text-sm text-on-surface-variant mt-1">Starting price: $0.10</p>
+</div>
+<button class="bg-white text-black px-8 py-3 rounded-full font-label font-bold uppercase tracking-tighter hover:scale-105 active:scale-95 transition-all">Bid Now</button>
+<!-- Overlapping Scribble -->
+<div class="absolute -bottom-10 -right-10 w-40 h-40 border-8 border-primary/10 rounded-full"></div>
+</div>
+</div>
+</section>
+<!-- CTAs / Feature Focus -->
+<section class="py-32 px-6 text-center">
+<div class="max-w-4xl mx-auto">
+<h3 class="text-5xl md:text-8xl font-headline font-black uppercase tracking-tighter leading-tight mb-12">
+                    THE MARKET <br/> <span class="bg-secondary text-on-secondary px-4 -rotate-2 inline-block">NEVER SLEEPS</span>
+</h3>
+<p class="text-xl text-on-surface-variant mb-12 font-body">
+                    Our high-frequency trading engine processes millions of attention signals per second. Be the first to know when a narrative shifts.
+                </p>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-12 text-left mt-20">
+<div>
+<span class="material-symbols-outlined text-secondary text-4xl mb-6" style="font-variation-settings: 'FILL' 1;">bolt</span>
+<h5 class="font-headline font-bold text-xl uppercase tracking-tighter mb-4">Ultra-Fast Execution</h5>
+<p class="text-sm text-on-surface-variant">Trade at the speed of culture. 0.01ms latency on all social pair orders.</p>
+</div>
+<div>
+<span class="material-symbols-outlined text-primary text-4xl mb-6" style="font-variation-settings: 'FILL' 1;">security</span>
+<h5 class="font-headline font-bold text-xl uppercase tracking-tighter mb-4">Biometric Vault</h5>
+<p class="text-sm text-on-surface-variant">Your clout is collateralized. Insured assets secured by obsidian-grade encryption.</p>
+</div>
+<div>
+<span class="material-symbols-outlined text-tertiary text-4xl mb-6" style="font-variation-settings: 'FILL' 1;">hub</span>
+<h5 class="font-headline font-bold text-xl uppercase tracking-tighter mb-4">Global Liquidity</h5>
+<p class="text-sm text-on-surface-variant">Deep order books across all creator tiers. Never worry about slippage.</p>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- BottomNavBar (Mobile Only) -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center h-20 px-4 pb-safe bg-[#131313]/90 backdrop-blur-2xl rounded-t-[3rem] border-t border-[#484847]/20 shadow-[0_-10px_40px_rgba(255,124,245,0.15)]">
+<a class="flex flex-col items-center justify-center text-[#c3f400] drop-shadow-[0_0_15px_rgba(195,244,0,0.8)] scale-125 transition-transform duration-300" href="#">
+<span class="material-symbols-outlined">home</span>
+</a>
+<a class="flex flex-col items-center justify-center text-[#484847] hover:scale-110 transition-transform duration-300" href="#">
+<span class="material-symbols-outlined">trending_up</span>
+</a>
+<a class="flex flex-col items-center justify-center text-[#484847] hover:scale-110 transition-transform duration-300" href="#">
+<span class="material-symbols-outlined text-4xl text-primary">add_circle</span>
+</a>
+<a class="flex flex-col items-center justify-center text-[#484847] hover:scale-110 transition-transform duration-300" href="#">
+<span class="material-symbols-outlined">notifications</span>
+</a>
+<a class="flex flex-col items-center justify-center text-[#484847] hover:scale-110 transition-transform duration-300" href="#">
+<span class="material-symbols-outlined">account_balance_wallet</span>
+</a>
+</nav>
+<!-- Footer -->
+<footer class="bg-surface-container-low px-6 py-20 border-t border-outline-variant/10">
+<div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between gap-12">
+<div>
+<h2 class="text-3xl font-headline font-black italic text-primary uppercase mb-6">POPCLOUT</h2>
+<p class="text-on-surface-variant max-w-xs text-sm">The world's first decentralized attention exchange. Built for the living organism that is the internet.</p>
+</div>
+<div class="grid grid-cols-2 md:grid-cols-3 gap-12">
+<div>
+<h6 class="font-headline font-bold uppercase tracking-widest text-xs mb-6">Market</h6>
+<ul class="space-y-4 text-sm text-on-surface-variant">
+<li><a class="hover:text-secondary transition-colors" href="#">Spot Trading</a></li>
+<li><a class="hover:text-secondary transition-colors" href="#">Futures</a></li>
+<li><a class="hover:text-secondary transition-colors" href="#">Leaderboard</a></li>
+</ul>
+</div>
+<div>
+<h6 class="font-headline font-bold uppercase tracking-widest text-xs mb-6">Company</h6>
+<ul class="space-y-4 text-sm text-on-surface-variant">
+<li><a class="hover:text-primary transition-colors" href="#">Manifesto</a></li>
+<li><a class="hover:text-primary transition-colors" href="#">Careers</a></li>
+<li><a class="hover:text-primary transition-colors" href="#">Press Kit</a></li>
+</ul>
+</div>
+<div>
+<h6 class="font-headline font-bold uppercase tracking-widest text-xs mb-6">Social</h6>
+<div class="flex gap-4">
+<div class="w-10 h-10 rounded-full bg-surface-variant flex items-center justify-center hover:bg-tertiary hover:text-on-tertiary transition-all cursor-pointer">
+<span class="material-symbols-outlined text-lg">public</span>
+</div>
+<div class="w-10 h-10 rounded-full bg-surface-variant flex items-center justify-center hover:bg-tertiary hover:text-on-tertiary transition-all cursor-pointer">
+<span class="material-symbols-outlined text-lg">alternate_email</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="max-w-7xl mx-auto mt-20 pt-8 border-t border-outline-variant/5 flex flex-col md:flex-row justify-between items-center gap-4 text-[10px] text-on-surface-variant uppercase tracking-widest font-label">
+<p>© 2024 POPCLOUT LABS. ALL RIGHTS RESERVED.</p>
+<div class="flex gap-8">
+<a href="#">Privacy Policy</a>
+<a href="#">Terms of Service</a>
+<a href="#">Cookie Policy</a>
+</div>
+</div>
+</footer>
+</body></html>
