@@ -27,6 +27,13 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     let mounted = true;
 
+    // If Supabase is not configured, skip auth entirely
+    if (!supabase) {
+      console.warn('[Auth] Supabase not configured — running in guest mode.');
+      setLoading(false);
+      return;
+    }
+
     // Safety timeout — never stay in loading state for more than 5 seconds
     const safetyTimer = setTimeout(() => {
       if (mounted && loading) {
@@ -105,6 +112,7 @@ export function AuthProvider({ children }) {
 
       if (result.success) {
         // Server created the user — now sign in
+        if (!supabase) throw new Error('Supabase is not configured.');
         const { data: loginData, error: loginError } = await supabase.auth.signInWithPassword({
           email: trimmedEmail,
           password,
@@ -122,6 +130,7 @@ export function AuthProvider({ children }) {
     }
 
     // Fallback: client-side signup
+    if (!supabase) throw new Error('Supabase is not configured. Please add your credentials.');
     const { data, error } = await supabase.auth.signUp({
       email: trimmedEmail,
       password,
@@ -150,6 +159,7 @@ export function AuthProvider({ children }) {
 
   // ── Login ──
   const login = useCallback(async (email, password) => {
+    if (!supabase) throw new Error('Supabase is not configured. Please add your credentials.');
     const { data, error } = await supabase.auth.signInWithPassword({
       email: email.toLowerCase().trim(),
       password,
@@ -171,6 +181,7 @@ export function AuthProvider({ children }) {
 
   // ── Logout ──
   const logout = useCallback(async () => {
+    if (!supabase) return;
     await supabase.auth.signOut();
     setUser(null);
     setProfile(null);
