@@ -61,6 +61,20 @@ app.use((err, req, res, _next) => {
   res.status(500).json({ error: 'Internal server error' });
 });
 
-app.listen(PORT, HOST, () => {
-  console.log(`[Server] ${IS_PROD ? 'Production' : 'API'} server running on http://${HOST}:${PORT}`);
-});
+function startServer(port, attempt = 0) {
+  const server = app.listen(port, HOST, () => {
+    console.log(`[Server] ${IS_PROD ? 'Production' : 'API'} server running on http://${HOST}:${port}`);
+  });
+
+  server.on('error', (err) => {
+    if (err.code === 'EADDRINUSE' && attempt < 5) {
+      console.warn(`[Server] Port ${port} in use, retrying in 2s... (attempt ${attempt + 1})`);
+      setTimeout(() => startServer(port, attempt + 1), 2000);
+    } else {
+      console.error('[Server] Fatal listen error:', err.message);
+      process.exit(1);
+    }
+  });
+}
+
+startServer(PORT);

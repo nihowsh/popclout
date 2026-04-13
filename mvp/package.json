@@ -4,7 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "concurrently --names \"api,vite\" \"nodemon --watch server --ext js,json server/index.js\" \"vite\"",
+    "dev": "concurrently --names \"api,vite\" \"nodemon --watch server --ext js,json --delay 2 server/index.js\" \"vite\"",
     "server": "node server/index.js",
     "build": "vite build",
     "lint": "eslint .",

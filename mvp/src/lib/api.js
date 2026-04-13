@@ -21,16 +21,19 @@ async function request(path, options = {}) {
   try {
     res = await fetch(path, { ...options, headers });
   } catch (err) {
-    throw new Error('Cannot reach the server. Please try again.');
+    throw new Error('Cannot reach the server. Please check your connection and try again.');
+  }
+
+  if (res.status === 500 || res.status === 502 || res.status === 503 || res.status === 504) {
+    let data = null;
+    try { data = await res.json(); } catch (_) {}
+    if (data?.error) throw new Error(data.error);
+    throw new Error('Server is temporarily unavailable. Please wait a moment and try again.');
   }
 
   const data = await res.json().catch(() => ({}));
 
-  if (res.status === 502 || res.status === 503 || res.status === 504) {
-    throw new Error('Server is temporarily unavailable. Please try again in a moment.');
-  }
-
-  if (!res.ok) throw new Error(data.error || `Something went wrong (${res.status}). Please try again.`);
+  if (!res.ok) throw new Error(data.error || `Request failed (${res.status}). Please try again.`);
   return data;
 }
 
