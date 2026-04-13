@@ -34,14 +34,18 @@ localPort = 3001
 externalPort = 3001
 
 [[ports]]
+localPort = 3100
+externalPort = 3000
+
+[[ports]]
 localPort = 5000
 externalPort = 80
 
 [deployment]
-deploymentTarget = "vm"
-build = ["bash", "-c", "cd mvp && npm install && npm run build"]
+deploymentTarget = "autoscale"
+build = ["npm", "run", "build"]
 publicDir = "mvp/dist"
-run = ["bash", "-c", "NODE_ENV=production node mvp/server/index.js"]
+run = ["npm", "start"]
 
 [userenv]
 

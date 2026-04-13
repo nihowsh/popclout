@@ -1,0 +1,9 @@
+{
+  "name": "popclout",
+  "version": "1.0.0",
+  "description": "Creator Attention Market",
+  "scripts": {
+    "build": "cd mvp && npm install && npm run build",
+    "start": "NODE_ENV=production node mvp/server/index.js"
+  }
+}
