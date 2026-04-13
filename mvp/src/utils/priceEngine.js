@@ -703,8 +703,12 @@ export function calculatePrice(creator, allCreators, demandData, eventTypes) {
   const stability = computeStability(creator.totalFollowers || 0);
 
   // ── 5. DEMAND ────────────────────────────────────────────────────────────
+  // Use a reference baseline so small trades barely move the price.
+  // $500 of buy pressure in a balanced market = ~10% demand lift.
+  // A single $50 trade alone = ~1-2% lift, not 16%.
+  const DEMAND_BASELINE = 500;
   const demand = demandData[creator.id] || { buyVolume: 0, sellVolume: 0 };
-  const demandRatio = (demand.buyVolume + 1) / (demand.sellVolume + 1);
+  const demandRatio = (demand.buyVolume + DEMAND_BASELINE) / (demand.sellVolume + DEMAND_BASELINE);
   const demandMultiplier = clamp(demandRatio, DEMAND_MULTIPLIER_MIN, DEMAND_MULTIPLIER_MAX);
 
   // Update demand pressure for UI
