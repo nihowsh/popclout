@@ -1,82 +1,103 @@
 # Popclout — Creator Attention Market
 
 ## Overview
-Popclout is a web application where users can trade "shares" (clout) of social media creators and athletes. Prices are driven by a dynamic attention score calculated from real social media metrics (followers, engagement, views, etc).
+Popclout is a web application where users trade "shares" (clout) of social media creators and athletes. Prices are driven by:
+1. A real-time attention score (weighted blend of followers, engagement, views)
+2. An AMM (Automated Market Maker) constant-product pool per creator (x*y=k, like Uniswap v2)
+3. Event impacts (viral videos, match results, movie releases)
 
 ## Tech Stack
-- **Frontend**: React 19 + Vite 6 (port 5000)
-- **Backend**: Express.js + SQLite via better-sqlite3 (port 3001)
-- **Auth**: JWT tokens stored in localStorage (30-day expiry, bcryptjs for password hashing)
+- **Frontend**: React 19 + Vite 6
+- **Backend**: Express.js
+- **Database**: PostgreSQL (Replit built-in, pg pool)
+- **Auth**: JWT tokens (localStorage, 30-day expiry, bcryptjs)
 - **Styling**: Tailwind CSS 4
 - **Routing**: React Router 7
 - **Package Manager**: npm
 
-## Architecture
-The app runs two processes via `concurrently`:
-1. **Express API server** on port 3001 (`mvp/server/index.js`)
-2. **Vite dev server** on port 5000 (`mvp/vite.config.js`)
+## Architecture — Single Process
+The app runs as one unified process on port 5000:
+- `mvp/server/dev.js` — development entry (Express + Vite dev server on same port)
+- `mvp/server/index.js` — production entry (Express + Vite static build on port 5000)
+- nodemon watches `server/` only; Vite HMR shares the same HTTP server
+- External API proxies (Spotify, Twitch, Instagram, ESPN Cricket) live in `dev.js`
 
-Vite proxies all `/api/*` requests to the Express server. Social API proxies (Spotify, Twitch, Instagram, ESPN) are also handled at the Vite level.
+## Price Engine — AMM (priceEngine.js)
+The core pricing system uses a constant-product AMM per creator:
+
+### Constant Product AMM (x * y = k)
+- Each creator has a virtual liquidity pool seeded with `$8K-$500K` (scales with followers)
+- **BUY**: spend currency → receive shares → pool price goes up
+- **SELL**: spend shares → receive currency → pool price goes down
+- `AMM_FEE = 0.3%` per swap (like Uniswap v2)
+- Pool depth scales with `followers^2.2` so mega-creators need huge trades to move
+- Pool slowly reverts `1.2%/tick` toward the attention-score fair value (arbitrage)
+
+### Example price impact (pool depth ~$450K for MrBeast):
+- $50 buy → +0.02% price impact
+- $500 buy → +0.22% price impact
+- $5,000 buy → +2.2% price impact
+
+### Pipeline
+1. Normalize platform data (followers, engagement, views) → 0-1 scores
+2. Compute Attention Score (weighted blend per asset type)
+3. Compute Attention Momentum (delta between ticks → ±5% price)
+4. Event Impact (decaying, type-specific weights: creator=15%, actor=55%, athlete=50%)
+5. Stability factor (log(followers) — damps big creators, amplifies small ones)
+6. Fundamental price = basePrice × attentionMultiplier × eventImpact
+7. AMM ratio = pool price / fundamental (>1 = buy pressure, <1 = sell pressure)
+8. rawPrice = fundamental × AMM ratio × momentum
+9. EMA smoothing (α=0.3), circuit breaker (±15%/tick), mean reversion (±3x range)
 
 ## Project Structure
 ```
 mvp/
-  server/                   ← Express backend
-    index.js                ← App entry point (port 3001)
-    db.js                   ← SQLite setup + schema
-    middleware/auth.js      ← JWT auth middleware
+  server/
+    dev.js               ← Unified dev server (Express + Vite on port 5000)
+    index.js             ← Production server (Express + static build)
+    db.js                ← PostgreSQL pool + schema (7 tables)
+    middleware/auth.js   ← JWT middleware
     routes/
-      auth.js               ← signup, login, /me
-      profile.js            ← GET/PATCH profile
-      portfolio.js          ← GET portfolio
-      transactions.js       ← GET transactions
-      trade.js              ← POST trade (atomic SQLite tx)
-      creators.js           ← CRUD creators
-      logs.js               ← GET/POST logs
-      submissions.js        ← GET/POST/PATCH creator submissions
-      admin.js              ← GET users, set-role
-  data/
-    popclout.db             ← SQLite database (auto-created)
+      auth.js            ← signup, login, /me
+      profile.js         ← GET/PATCH profile
+      portfolio.js       ← GET portfolio
+      transactions.js    ← GET transactions
+      trade.js           ← POST trade (atomic BEGIN/COMMIT)
+      creators.js        ← CRUD creators
+      prices.js          ← Price persistence (saved every 30s)
+      logs.js            ← Admin logs
+      submissions.js     ← Creator submission queue
+      admin.js           ← User management, role assignment
   src/
-    lib/api.js              ← Fetch wrapper with JWT auth header
-    hooks/useAuth.jsx       ← Auth context (JWT-based)
-    services/database.js    ← All API calls (wraps api.js)
-    components/             ← UI components
-    pages/                  ← Landing, Home, Explore, CreatorProfile, Vault, AdminPanel, etc.
-    store/useStore.jsx      ← Global state with 3-second price loop
-    utils/priceEngine.js    ← Attention Score pipeline
-    data/creators.js        ← Seed creator data
+    data/creators.js     ← 15 creators with avatar + bannerUrl + basePrice
+    utils/priceEngine.js ← AMM + attention score + all pricing logic
+    store/useStore.jsx   ← Global state, buy/sell via AMM pool
+    services/
+      dataSync.js        ← API sync (YouTube, Spotify, Twitch, Instagram, ESPN)
+      database.js        ← API client (fetch wrappers)
+    pages/
+      Landing.jsx        ← Public landing page
+      Home.jsx           ← Market (auth required)
+      Explore.jsx        ← Creator list + search
+      CreatorProfile.jsx ← Full creator page with bannerUrl hero + trade panel
+      Vault.jsx          ← Portfolio management
 ```
 
-## Database Tables (SQLite)
-- `profiles` — users with balance, role, password hash
-- `portfolios` — user holdings (user_id + creator_id + shares + avg_buy_price)
-- `transactions` — full trade history
-- `creators` — admin-managed creator list (overrides seed data)
-- `logs` — admin activity log
-- `creator_submissions` — creator applications from users
-
-## Auth System
-- **JWT** stored in `localStorage` as `pc_token`
-- Sent as `Authorization: Bearer <token>` on all API requests
-- 30-day expiry, bcryptjs hashing
-- Role system: `user` / `admin` / `owner`
-- Owner email hardcoded: `xakky.plays@gmail.com` (always gets owner role)
-
-## Key Features
-- **Attention Market**: Creator prices driven by real-world social metrics
-- **Live Price Engine**: 3-second update loop with normalization, momentum, and smoothing
-- **Atomic Trades**: Buy/sell wrapped in SQLite transactions (balance + portfolio + history updated atomically)
-- **Admin Panel**: Creator CRUD, user management, log viewer
-- **Social API Proxies**: Spotify, Twitch, Instagram, ESPN Cricinfo proxied through Vite
-
-## Environment Variables (optional)
-- `JWT_SECRET` — JWT signing secret (defaults to a dev value)
-- `SPOTIFY_CLIENT_ID` / `SPOTIFY_CLIENT_SECRET` — Spotify API
-- `TWITCH_CLIENT_ID` / `TWITCH_CLIENT_SECRET` — Twitch API
-
-## Running
-```bash
-cd mvp && npm run dev
-# Starts both the Express server (port 3001) and Vite (port 5000)
+## Database — PostgreSQL (7 tables)
+```sql
+profiles         — accounts, balances, roles (owner/user)
+portfolios       — shares held per user per creator
+transactions     — every trade (buy/sell) with price + total
+creators         — creator records (for admin overrides)
+creator_prices   — price persistence (saved every 30s, loaded on startup)
+creator_submissions — user-submitted creator suggestions
+logs             — admin activity log
 ```
+Owner account: `xakky.plays@gmail.com` → automatically gets `owner` role on signup.
+
+## Key Behaviors
+- **Price persistence**: prices saved to `creator_prices` every 30s; loaded on startup to prevent EMA drift
+- **AMM pool state**: lives in priceEngine.js module scope (memory); reinitializes on server restart from persisted price
+- **Balance sync**: DB is authoritative; after every trade, frontend refreshes from DB
+- **Event decay**: active events lose 10% impact per tick (3s intervals)
+- **No random noise**: prices only move from real data, trades, or detected events

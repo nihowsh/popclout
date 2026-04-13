@@ -1,6 +1,6 @@
 import { createContext, useContext, useReducer, useCallback, useRef, useEffect, useState } from 'react';
 import { CREATORS, EVENT_TYPES, ASSET_TYPES } from '../data/creators';
-import { updateCreatorPrices, getBuyPrice, getSellPrice, SPREAD, getDemandPressure } from '../utils/priceEngine';
+import { updateCreatorPrices, getBuyPrice, getSellPrice, SPREAD, getDemandPressure, applyAMMTrade } from '../utils/priceEngine';
 import { syncAllData } from '../services/dataSync';
 import { executeTrade, fetchPortfolio, fetchTransactions } from '../services/database';
 import { useAuth } from '../hooks/useAuth';
@@ -493,13 +493,17 @@ export function StoreProvider({ children }) {
     return () => clearInterval(interval);
   }, [state.creators]);
 
-  // ── BUY — persists to Supabase atomically ──
+  // ── BUY — AMM constant-product execution, then persists to DB ──
   const buy = useCallback(async (creatorId, amount) => {
     const creator = state.creators.find((c) => c.id === creatorId);
     if (!creator || amount <= 0 || amount > state.balance) return;
 
-    const buyPrice = getBuyPrice(creator.price);
-    const shares = amount / buyPrice;
+    // Execute through AMM pool: adds liquidity, computes slippage, moves pool price
+    const { sharesOut, effectivePrice } = applyAMMTrade(
+      creatorId, amount, true, creator.price, creator.totalFollowers
+    );
+    const shares = sharesOut;
+    const buyPrice = effectivePrice;
 
     dispatch({ type: 'BUY', creatorId, amount, shares, buyPrice });
     dispatch({ type: 'UPDATE_PRICES' });
@@ -527,14 +531,18 @@ export function StoreProvider({ children }) {
     }
   }, [state.creators, state.balance, user?.id, refreshProfile]);
 
-  // ── SELL — persists to Supabase atomically ──
+  // ── SELL — AMM constant-product execution, then persists to DB ──
   const sell = useCallback(async (creatorId, sharesToSell) => {
     const creator = state.creators.find((c) => c.id === creatorId);
     const holding = state.portfolio.find((p) => p.creatorId === creatorId);
     if (!creator || !holding || sharesToSell <= 0 || sharesToSell > holding.shares) return;
 
-    const sellPrice = getSellPrice(creator.price);
-    const total = sharesToSell * sellPrice;
+    // Execute through AMM pool: removes liquidity, computes slippage, moves pool price down
+    const { amountOut, effectivePrice } = applyAMMTrade(
+      creatorId, sharesToSell, false, creator.price, creator.totalFollowers
+    );
+    const sellPrice = effectivePrice;
+    const total = amountOut;
 
     dispatch({ type: 'SELL', creatorId, sharesToSell, sellPrice, total });
     dispatch({ type: 'UPDATE_PRICES' });

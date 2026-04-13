@@ -2,23 +2,24 @@
  * priceEngine.js — Popclout Attention Market v2
  *
  * Pipeline:
- *   APIs → NORMALIZE (0-1) → ATTENTION SCORE → MOMENTUM → STABILITY → SMOOTHING → PRICE
+ *   APIs → NORMALIZE (0-1) → ATTENTION SCORE → MOMENTUM → STABILITY → AMM → PRICE
  *
- * 5 core systems:
+ * Core systems:
  *   1. NORMALIZATION — everything to 0-1 scale (YouTube subs, Twitch viewers, Spotify 0-100)
  *   2. ATTENTION SCORE — single truth value per creator (weighted blend of all platforms)
  *   3. MOMENTUM — currentScore - previousScore (drives spikes and drops)
  *   4. EVENT DECAY — events *= 0.9 per cycle (temporary, realistic)
  *   5. STABILITY — log(followers) dampens big creators, amplifies small ones
+ *   6. AMM POOL — constant-product market maker (x*y=k, like Uniswap v2)
+ *      - Trades move price proportionally to pool depth
+ *      - Big creators → deeper pool → smaller price impact per dollar
+ *      - Pool slowly reverts toward attention-score fair value each tick
  *
- * Additional systems (carried from v1):
+ * Additional systems:
  *   - Price Memory (EMA smoothing)
  *   - Circuit Breaker (15% max per tick)
  *   - Mean Reversion (restoring force at extremes)
- *   - Order Book Simulation (slippage)
- *   - Demand Multiplier (user trades move price)
- *   - Market Hours (time-of-day activity)
- *   - Random Event Spawning
+ *   - Order Book Simulation (slippage preview)
  */
 
 // ── Constants ────────────────────────────────────────────────────────────────
@@ -31,8 +32,16 @@ const MEAN_REVERSION_LOWER = 0.3;
 const MEAN_REVERSION_STRENGTH = 0.02;
 
 const DEMAND_DECAY = 0.95;
-const DEMAND_MULTIPLIER_MIN = 0.7;
-const DEMAND_MULTIPLIER_MAX = 1.8;
+
+// ── AMM (Automated Market Maker) — constant-product x*y=k ────────────────────
+// Trades move price exactly as they do in Uniswap v2:
+//   - Buy:  spend currency → receive shares, price goes up
+//   - Sell: spend shares  → receive currency, price goes down
+// Price impact = f(tradeSize / poolDepth). Big pools → tiny impact per dollar.
+export const AMM_FEE = 0.003;               // 0.3% swap fee (matches Uniswap v2)
+const AMM_POOL_BASE = 8_000;               // Minimum pool depth ($8K virtual liquidity)
+const AMM_POOL_SCALE = 492_000;            // Up to +$492K for billion-follower creators
+const AMM_REVERSION_RATE = 0.012;          // Pool reverts 1.2% toward fundamental per tick
 
 const VOLATILITY_EMA_ALPHA = 0.1;
 const DEFAULT_VOLATILITY = 0.01;
@@ -78,6 +87,7 @@ const momentumState = new Map();
 const orderBookState = new Map();
 const priceMemoryState = new Map();
 const demandPressureState = new Map();
+const ammPoolState = new Map();         // creatorId → { xReserve, yReserve, k }
 
 /** Attention score history — tracks previous score for momentum calculation */
 const attentionState = new Map();
@@ -641,6 +651,126 @@ export function getDemandPressure(creatorId) {
   return demandPressureState.get(creatorId) || { label: 'Low Activity', intensity: 0, direction: 'neutral' };
 }
 
+// ── AMM Pool (Constant-Product Market Maker: x * y = k) ──────────────────────
+//
+// Each creator has a virtual liquidity pool. Like Uniswap v2:
+//   BUY:  add currency (y) → remove shares (x) → price = y/x goes up
+//   SELL: add shares (x) → remove currency (y) → price = y/x goes down
+//
+// Pool depth scales with follower count so mega-creators need massive trades to move.
+// The pool slowly reverts toward the attention-score fair value each tick (arbitrage).
+
+function computePoolLiquidity(totalFollowers) {
+  const logFollowers = Math.log10(Math.max(100, totalFollowers));
+  const logMax = Math.log10(1_000_000_000);
+  const scale = Math.pow(logFollowers / logMax, 2.2);
+  return AMM_POOL_BASE + AMM_POOL_SCALE * scale;
+}
+
+function getOrInitPool(creatorId, fundamentalPrice, totalFollowers) {
+  if (!ammPoolState.has(creatorId)) {
+    const liquidity = computePoolLiquidity(totalFollowers || 1_000_000);
+    const xReserve = liquidity / fundamentalPrice;
+    const yReserve = liquidity;
+    ammPoolState.set(creatorId, { xReserve, yReserve, k: xReserve * yReserve });
+  }
+  return ammPoolState.get(creatorId);
+}
+
+function revertPoolTowardFundamental(creatorId, fundamentalPrice, totalFollowers) {
+  const pool = getOrInitPool(creatorId, fundamentalPrice, totalFollowers);
+  const currentPoolPrice = pool.yReserve / pool.xReserve;
+  const deviation = Math.abs(currentPoolPrice / fundamentalPrice - 1);
+  if (deviation < 0.0001) return;
+  const newPoolPrice = currentPoolPrice + (fundamentalPrice - currentPoolPrice) * AMM_REVERSION_RATE;
+  pool.xReserve = Math.sqrt(pool.k / newPoolPrice);
+  pool.yReserve = Math.sqrt(pool.k * newPoolPrice);
+}
+
+function getAMMPriceRatio(creatorId, fundamentalPrice, totalFollowers) {
+  const pool = getOrInitPool(creatorId, fundamentalPrice, totalFollowers);
+  const poolPrice = pool.yReserve / pool.xReserve;
+  return poolPrice / fundamentalPrice;
+}
+
+/**
+ * Apply a trade to the AMM pool and return execution details.
+ * This mutates the pool state — call this once per actual trade, not for UI previews.
+ *
+ * BUY:  pass { isBuy: true,  amount: currencyToSpend }  → returns { sharesOut, effectivePrice, priceImpact }
+ * SELL: pass { isBuy: false, amount: sharesToSell }     → returns { amountOut, effectivePrice, priceImpact }
+ *
+ * effectivePrice = actual average price per share (includes slippage + fee).
+ * priceImpact    = % change in pool price from this trade (signed).
+ */
+export function applyAMMTrade(creatorId, amount, isBuy, fundamentalPrice, totalFollowers) {
+  const pool = getOrInitPool(creatorId, fundamentalPrice, totalFollowers);
+  const prePrice = pool.yReserve / pool.xReserve;
+
+  if (isBuy) {
+    const amountAfterFee = amount * (1 - AMM_FEE);
+    const newYReserve = pool.yReserve + amountAfterFee;
+    const newXReserve = pool.k / newYReserve;
+    const sharesOut = pool.xReserve - newXReserve;
+
+    if (sharesOut <= 0 || !isFinite(sharesOut)) {
+      return { sharesOut: amount / fundamentalPrice, effectivePrice: fundamentalPrice, priceImpact: 0, newPoolPrice: prePrice };
+    }
+
+    pool.xReserve = newXReserve;
+    pool.yReserve = newYReserve;
+    const newPoolPrice = pool.yReserve / pool.xReserve;
+    const effectivePrice = amount / sharesOut;
+    const priceImpact = (newPoolPrice - prePrice) / prePrice;
+    return { sharesOut, effectivePrice, priceImpact, newPoolPrice };
+
+  } else {
+    const sharesAfterFee = amount * (1 - AMM_FEE);
+    const newXReserve = pool.xReserve + sharesAfterFee;
+    const newYReserve = pool.k / newXReserve;
+    const amountOut = pool.yReserve - newYReserve;
+
+    if (amountOut <= 0 || !isFinite(amountOut)) {
+      return { amountOut: amount * fundamentalPrice * (1 - AMM_FEE), effectivePrice: fundamentalPrice * (1 - AMM_FEE), priceImpact: 0, newPoolPrice: prePrice };
+    }
+
+    pool.xReserve = newXReserve;
+    pool.yReserve = newYReserve;
+    const newPoolPrice = pool.yReserve / pool.xReserve;
+    const effectivePrice = amountOut / amount;
+    const priceImpact = (newPoolPrice - prePrice) / prePrice;
+    return { amountOut, effectivePrice, priceImpact, newPoolPrice };
+  }
+}
+
+/**
+ * Preview a trade WITHOUT mutating pool state. Use for UI "you'll receive ~X" estimates.
+ */
+export function previewAMMTrade(creatorId, amount, isBuy, fundamentalPrice, totalFollowers) {
+  const pool = getOrInitPool(creatorId, fundamentalPrice, totalFollowers);
+  const prePrice = pool.yReserve / pool.xReserve;
+
+  if (isBuy) {
+    const amountAfterFee = amount * (1 - AMM_FEE);
+    const newYReserve = pool.yReserve + amountAfterFee;
+    const newXReserve = pool.k / newYReserve;
+    const sharesOut = pool.xReserve - newXReserve;
+    if (sharesOut <= 0 || !isFinite(sharesOut)) return { sharesOut: amount / fundamentalPrice, effectivePrice: fundamentalPrice, priceImpact: 0 };
+    const effectivePrice = amount / sharesOut;
+    const newPoolPrice = newYReserve / newXReserve;
+    return { sharesOut, effectivePrice, priceImpact: (newPoolPrice - prePrice) / prePrice };
+  } else {
+    const sharesAfterFee = amount * (1 - AMM_FEE);
+    const newXReserve = pool.xReserve + sharesAfterFee;
+    const newYReserve = pool.k / newXReserve;
+    const amountOut = pool.yReserve - newYReserve;
+    if (amountOut <= 0 || !isFinite(amountOut)) return { amountOut: amount * fundamentalPrice * (1 - AMM_FEE), effectivePrice: fundamentalPrice * (1 - AMM_FEE), priceImpact: 0 };
+    const effectivePrice = amountOut / amount;
+    const newPoolPrice = newYReserve / newXReserve;
+    return { amountOut, effectivePrice, priceImpact: (newPoolPrice - prePrice) / prePrice };
+  }
+}
+
 // ── Event Spawning ──────────────────────────────────────────────────────────
 //
 // Positive event detection:
@@ -702,16 +832,8 @@ export function calculatePrice(creator, allCreators, demandData, eventTypes) {
   // ── 4. STABILITY ─────────────────────────────────────────────────────────
   const stability = computeStability(creator.totalFollowers || 0);
 
-  // ── 5. DEMAND ────────────────────────────────────────────────────────────
-  // Use a reference baseline so small trades barely move the price.
-  // $500 of buy pressure in a balanced market = ~10% demand lift.
-  // A single $50 trade alone = ~1-2% lift, not 16%.
-  const DEMAND_BASELINE = 500;
+  // ── 5. DEMAND PRESSURE (UI only — actual price driven by AMM below) ──────
   const demand = demandData[creator.id] || { buyVolume: 0, sellVolume: 0 };
-  const demandRatio = (demand.buyVolume + DEMAND_BASELINE) / (demand.sellVolume + DEMAND_BASELINE);
-  const demandMultiplier = clamp(demandRatio, DEMAND_MULTIPLIER_MIN, DEMAND_MULTIPLIER_MAX);
-
-  // Update demand pressure for UI
   const pressure = computeDemandPressure(demand.buyVolume, demand.sellVolume);
   demandPressureState.set(creator.id, pressure);
 
@@ -720,33 +842,33 @@ export function calculatePrice(creator, allCreators, demandData, eventTypes) {
   // Score 0.0 → multiplier 0.5 (creator is dead)
   // Score 0.5 → multiplier 1.0 (average, price = basePrice)
   // Score 1.0 → multiplier 3.0 (maximum hype)
-  //
-  // Using exponential mapping so high scores are rewarded disproportionately
   const attentionMultiplier = 0.5 + smoothedScore * 2.5;
 
   // ── 7. TYPE-SPECIFIC EVENT WEIGHTING ─────────────────────────────────────
   const eventWeights = { creator: 0.15, actor: 0.55, athlete: 0.50 };
   const eventWeight = eventWeights[assetType] || 0.15;
 
-  // ── 8. COMBINE EVERYTHING ────────────────────────────────────────────────
-  // Base formula:
-  //   price = basePrice
-  //           * ((1 - eventWeight) * attentionMultiplier + eventWeight * (1 + eventImpact * 3))
-  //           * (0.8 * 1 + 0.2 * demandMultiplier)
-  //           * (1 + momentumImpact)
-  //
-
+  // ── 8. FUNDAMENTAL PRICE (attention + events) ────────────────────────────
   const attentionPortion = (1 - eventWeight) * attentionMultiplier;
   const eventPortion = eventWeight * (1 + eventImpact * 3);
-  const demandPortion = 0.8 + 0.2 * demandMultiplier;
 
-  let rawPrice = creator.basePrice * (attentionPortion + eventPortion) * demandPortion;
+  // Fundamental = what the price would be with zero trading activity
+  const fundamentalPrice = creator.basePrice * (attentionPortion + eventPortion);
 
-  // Apply momentum (attention-based)
+  // ── 9. AMM POOL (trading pressure → real price impact) ───────────────────
+  // Each tick: revert pool 1.2% toward fundamental (arbitrage pressure).
+  // Then sample pool price / fundamental = AMM ratio (>1 = buy pressure, <1 = sell).
+  revertPoolTowardFundamental(creator.id, fundamentalPrice, creator.totalFollowers);
+  const ammRatio = getAMMPriceRatio(creator.id, fundamentalPrice, creator.totalFollowers);
+
+  // ── 10. COMBINE: fundamental × AMM ratio × momentum ─────────────────────
+  let rawPrice = fundamentalPrice * ammRatio;
+
+  // Momentum from attention changes (±5%)
   const stabilizedMomentum = applyStability(momentumImpact, stability);
   rawPrice *= (1 + stabilizedMomentum);
 
-  // ── 9. NO RANDOM NOISE ──────────────────────────────────────────────────
+  // ── 11. NO RANDOM NOISE ─────────────────────────────────────────────────
   // Price ONLY moves when there's a reason:
   //   - Data sync brings new platform numbers (attention score changes)
   //   - User buys or sells (demand pressure changes)
@@ -757,9 +879,10 @@ export function calculatePrice(creator, allCreators, demandData, eventTypes) {
 
   rawPrice = Math.max(rawPrice, 0.01);
 
-  const socialMultiplier = attentionMultiplier; // for backward compat
+  const socialMultiplier = attentionMultiplier;
+  const demandMultiplier = ammRatio;
 
-  return { price: rawPrice, socialMultiplier, demandMultiplier, eventImpact, attentionScore, stability, attMomentum, contentPerformance: creator._contentPerformance || 0 };
+  return { price: rawPrice, socialMultiplier, demandMultiplier, ammRatio, eventImpact, attentionScore, stability, attMomentum, contentPerformance: creator._contentPerformance || 0 };
 }
 
 // ── Buy/Sell Price ───────────────────────────────────────────────────────────
@@ -880,6 +1003,7 @@ export function resetEngineState() {
   priceMemoryState.clear();
   demandPressureState.clear();
   attentionState.clear();
+  ammPoolState.clear();
 }
 
 export function getCreatorEngineState(creatorId) {
