@@ -608,7 +608,7 @@ export default function CreatorProfile() {
                       className="w-full bg-surface-container-lowest border-none rounded-md p-6 font-headline font-black text-3xl text-on-surface-variant/50 cursor-not-allowed"
                     />
                     <div className="absolute right-6 top-1/2 -translate-y-1/2 flex items-center gap-2">
-                      <span className="font-black text-secondary">CLT</span>
+                      <span className="font-black text-secondary">Shares</span>
                     </div>
                   </div>
                 </div>

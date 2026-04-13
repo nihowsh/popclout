@@ -370,7 +370,7 @@ function applyPlayerStats(creator, playerStats) {
     const exists = activeEvents.some((e) => e._playerGameDate === latestGame.date);
     if (!exists) {
       activeEvents.push({
-        eventType: latestGame.performanceRatio > 2 ? 'century' : 'match_win',
+        eventType: latestGame.performanceRatio > 2 ? 'record_broken' : 'match_win',
         name: label,
         ticksRemaining: 20,
         impactMultiplier: Math.min(latestGame.performanceRatio * 0.4, 1.2),

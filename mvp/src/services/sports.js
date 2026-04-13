@@ -278,7 +278,7 @@ function analyzeCricketMatches(matches, teamId) {
       // Explosive batting: team scored > 200
       if (teamScore > 200) {
         events.push({
-          eventType: 'century',
+          eventType: 'high_score',
           name: `Massive T20 Score: ${teamScore} vs ${opponent}`,
           ticksRemaining: 25,
           impactMultiplier: 0.9,
@@ -333,7 +333,7 @@ function analyzeCricketMatches(matches, teamId) {
     if (format === 'odi') {
       if (teamScore > 350) {
         events.push({
-          eventType: 'century',
+          eventType: 'high_score',
           name: `Huge ODI total: ${teamScore} vs ${opponent}`,
           ticksRemaining: 25,
           impactMultiplier: 0.85,
@@ -355,7 +355,7 @@ function analyzeCricketMatches(matches, teamId) {
     if (format === 'test') {
       if (teamScore > 400) {
         events.push({
-          eventType: 'century',
+          eventType: 'high_score',
           name: `Massive Test innings: ${teamScore} vs ${opponent}`,
           ticksRemaining: 30,
           impactMultiplier: 0.7,

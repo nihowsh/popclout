@@ -67,6 +67,7 @@ export const EVENT_TYPES = {
 
   // Athlete events
   century:         { label: 'Century Scored',       impact: 0.20, duration: 30, icon: 'sports_cricket' },
+  high_score:      { label: 'High Team Score',      impact: 0.18, duration: 25, icon: 'sports_cricket' },
   match_win:       { label: 'Match Win',            impact: 0.10, duration: 20, icon: 'emoji_events' },
   match_loss:      { label: 'Match Loss',           impact: -0.08, duration: 20, icon: 'sentiment_dissatisfied' },
   tournament_start:{ label: 'Tournament Begins',    impact: 0.12, duration: 80, icon: 'stadium' },
