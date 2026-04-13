@@ -38,9 +38,10 @@ localPort = 5000
 externalPort = 80
 
 [deployment]
-deploymentTarget = "static"
-build = ["bash", "-c", "cd mvp && npm run build"]
+deploymentTarget = "vm"
+build = ["bash", "-c", "cd mvp && npm install && npm run build"]
 publicDir = "mvp/dist"
+run = ["bash", "-c", "NODE_ENV=production node mvp/server/index.js"]
 
 [userenv]
 

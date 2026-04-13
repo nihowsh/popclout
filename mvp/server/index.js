@@ -1,5 +1,8 @@
 import express from 'express';
 import cors from 'cors';
+import { join, dirname } from 'path';
+import { fileURLToPath } from 'url';
+import { existsSync } from 'fs';
 import authRoutes from './routes/auth.js';
 import profileRoutes from './routes/profile.js';
 import portfolioRoutes from './routes/portfolio.js';
@@ -17,8 +20,12 @@ process.on('unhandledRejection', (reason) => {
   console.error('[Server] Unhandled rejection (kept alive):', reason);
 });
 
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const IS_PROD = process.env.NODE_ENV === 'production';
+
 const app = express();
-const PORT = process.env.API_PORT || 3001;
+const PORT = process.env.PORT || process.env.API_PORT || (IS_PROD ? 3000 : 3001);
+const HOST = IS_PROD ? '0.0.0.0' : 'localhost';
 
 app.use(cors({ origin: true, credentials: true }));
 app.use(express.json());
@@ -35,11 +42,23 @@ app.use('/api/admin', adminRoutes);
 
 app.get('/api/health', (_, res) => res.json({ ok: true }));
 
+if (IS_PROD) {
+  const distPath = join(__dirname, '../dist');
+  if (existsSync(distPath)) {
+    app.use(express.static(distPath));
+    app.get('*', (req, res) => {
+      res.sendFile(join(distPath, 'index.html'));
+    });
+  } else {
+    console.warn('[Server] No dist/ folder found — run "npm run build" first');
+  }
+}
+
 app.use((err, req, res, _next) => {
   console.error('[Server] Route error:', err.message);
   res.status(500).json({ error: 'Internal server error' });
 });
 
-app.listen(PORT, 'localhost', () => {
-  console.log(`[Server] API running on http://localhost:${PORT}`);
+app.listen(PORT, HOST, () => {
+  console.log(`[Server] ${IS_PROD ? 'Production' : 'API'} server running on http://${HOST}:${PORT}`);
 });
