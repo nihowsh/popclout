@@ -76,6 +76,10 @@ export default function CreatorProfile() {
   const creator = creators.find((c) => c.id === id);
   const holding = portfolio.find((p) => p.creatorId === id);
 
+  const creatorRank = [...creators]
+    .sort((a, b) => b.price * 10000 - a.price * 10000)
+    .findIndex((c) => c.id === id) + 1;
+
   if (!creator) {
     return (
       <div className="pt-20 pb-32 px-6 text-center">
@@ -445,7 +449,7 @@ export default function CreatorProfile() {
             </div>
             <div className="bg-surface-container p-6 rounded-md hover:bg-surface-variant transition-colors group">
               <p className="text-[10px] font-bold uppercase text-on-surface-variant mb-2">Rank</p>
-              <p className="font-headline font-extrabold text-2xl group-hover:text-white transition-colors">#12</p>
+              <p className="font-headline font-extrabold text-2xl group-hover:text-white transition-colors">#{creatorRank}</p>
             </div>
           </div>
 

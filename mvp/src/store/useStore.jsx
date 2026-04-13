@@ -450,6 +450,7 @@ export function StoreProvider({ children }) {
     const shares = amount / buyPrice;
 
     dispatch({ type: 'BUY', creatorId, amount, shares, buyPrice });
+    dispatch({ type: 'UPDATE_PRICES' });
 
     if (user?.id) {
       try {
@@ -484,6 +485,7 @@ export function StoreProvider({ children }) {
     const total = sharesToSell * sellPrice;
 
     dispatch({ type: 'SELL', creatorId, sharesToSell, sellPrice, total });
+    dispatch({ type: 'UPDATE_PRICES' });
 
     if (user?.id) {
       try {
