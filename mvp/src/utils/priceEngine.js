@@ -856,8 +856,21 @@ export function calculatePrice(creator, allCreators, demandData, eventTypes) {
   const fundamentalPrice = creator.basePrice * (attentionPortion + eventPortion);
 
   // ── 9. AMM POOL (trading pressure → real price impact) ───────────────────
-  // Each tick: revert pool 1.2% toward fundamental (arbitrage pressure).
-  // Then sample pool price / fundamental = AMM ratio (>1 = buy pressure, <1 = sell).
+  // IMPORTANT: Initialize pool at current DISPLAY price, not at fundamental.
+  // If pool started at fundamental (e.g. 99) while display is at 48→EMA→83,
+  // there would be a 16-point gap — and any tick would lurch the display 30%
+  // closer to the pool, making a $50 buy look like it caused a 3-coin jump.
+  // By seeding the pool at the display price, pool and display stay in sync.
+  // The pool then reverts 1.2%/tick toward fundamental (arbitrage pressure).
+  if (!ammPoolState.has(creator.id)) {
+    const initPrice = (creator.price && isFinite(creator.price) && creator.price > 0)
+      ? creator.price
+      : (creator.basePrice || fundamentalPrice);
+    const initLiquidity = computePoolLiquidity(creator.totalFollowers || 1_000_000);
+    const xR = initLiquidity / initPrice;
+    const yR = initLiquidity;
+    ammPoolState.set(creator.id, { xReserve: xR, yReserve: yR, k: xR * yR });
+  }
   revertPoolTowardFundamental(creator.id, fundamentalPrice, creator.totalFollowers);
   const ammRatio = getAMMPriceRatio(creator.id, fundamentalPrice, creator.totalFollowers);
 

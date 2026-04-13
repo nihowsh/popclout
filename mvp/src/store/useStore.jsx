@@ -1,6 +1,6 @@
 import { createContext, useContext, useReducer, useCallback, useRef, useEffect, useState } from 'react';
 import { CREATORS, EVENT_TYPES, ASSET_TYPES } from '../data/creators';
-import { updateCreatorPrices, getBuyPrice, getSellPrice, SPREAD, getDemandPressure, applyAMMTrade } from '../utils/priceEngine';
+import { updateCreatorPrices, getBuyPrice, getSellPrice, SPREAD, getDemandPressure, applyAMMTrade, resetEngineState } from '../utils/priceEngine';
 import { syncAllData } from '../services/dataSync';
 import { executeTrade, fetchPortfolio, fetchTransactions } from '../services/database';
 import { useAuth } from '../hooks/useAuth';
@@ -353,6 +353,9 @@ export function StoreProvider({ children }) {
         if (pricesRes.ok) {
           const prices = await pricesRes.json();
           if (prices && Object.keys(prices).length > 0) {
+            // Reset AMM pool state so pools re-initialize at the restored prices,
+            // not at the basePrice that the first tick used before this load completed.
+            resetEngineState();
             dispatch({ type: 'SET_PRICES', prices });
             console.log(`[Store] Restored ${Object.keys(prices).length} prices from DB`);
           }
@@ -506,7 +509,11 @@ export function StoreProvider({ children }) {
     const buyPrice = effectivePrice;
 
     dispatch({ type: 'BUY', creatorId, amount, shares, buyPrice });
-    dispatch({ type: 'UPDATE_PRICES' });
+    // Do NOT dispatch UPDATE_PRICES here — the natural 3-second tick handles it.
+    // Firing an extra tick right after a trade would lurch the price toward the
+    // attention-score fundamental regardless of the AMM impact, making tiny buys
+    // look like they caused large price moves. The AMM pool is already updated
+    // by applyAMMTrade above; the next tick will reflect the correct pool price.
 
     if (user?.id) {
       try {
@@ -545,7 +552,7 @@ export function StoreProvider({ children }) {
     const total = amountOut;
 
     dispatch({ type: 'SELL', creatorId, sharesToSell, sellPrice, total });
-    dispatch({ type: 'UPDATE_PRICES' });
+    // Do NOT dispatch UPDATE_PRICES — same reason as buy: let the natural tick handle it.
 
     if (user?.id) {
       try {
