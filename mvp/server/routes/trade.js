@@ -5,7 +5,7 @@ import { requireAuth } from '../middleware/auth.js';
 
 const router = Router();
 
-router.post('/', requireAuth, (req, res) => {
+router.post('/', requireAuth, async (req, res) => {
   const { userId, creatorId, type, shares, price, total } = req.body;
   if (req.user.id !== userId) return res.status(403).json({ error: 'Forbidden' });
   if (!userId || !creatorId || !type || !shares || !price || !total) {
@@ -15,72 +15,83 @@ router.post('/', requireAuth, (req, res) => {
     return res.status(400).json({ error: 'Invalid trade type' });
   }
 
-  const executeTrade = db.transaction(() => {
-    const profile = db.prepare('SELECT balance FROM profiles WHERE id = ?').get(userId);
+  const client = await db.pool.connect();
+  try {
+    await client.query('BEGIN');
+
+    const { rows: profileRows } = await client.query(
+      'SELECT balance FROM profiles WHERE id = $1', [userId]
+    );
+    const profile = profileRows[0];
     if (!profile) throw new Error('User not found');
 
     if (type === 'BUY') {
       if (profile.balance < total) throw new Error('Insufficient balance');
       const newBalance = profile.balance - total;
-      db.prepare("UPDATE profiles SET balance = ?, updated_at = datetime('now') WHERE id = ?")
-        .run(newBalance, userId);
+      await client.query('UPDATE profiles SET balance = $1, updated_at = NOW() WHERE id = $2', [newBalance, userId]);
 
-      const existing = db.prepare(
-        'SELECT shares, avg_buy_price FROM portfolios WHERE user_id = ? AND creator_id = ?'
-      ).get(userId, creatorId);
+      const { rows: holdingRows } = await client.query(
+        'SELECT shares, avg_buy_price FROM portfolios WHERE user_id = $1 AND creator_id = $2',
+        [userId, creatorId]
+      );
+      const existing = holdingRows[0];
 
       if (existing) {
         const totalShares = existing.shares + shares;
         const totalCost = existing.shares * existing.avg_buy_price + total;
-        db.prepare(
-          "UPDATE portfolios SET shares = ?, avg_buy_price = ?, updated_at = datetime('now') WHERE user_id = ? AND creator_id = ?"
-        ).run(totalShares, totalCost / totalShares, userId, creatorId);
+        await client.query(
+          'UPDATE portfolios SET shares = $1, avg_buy_price = $2, updated_at = NOW() WHERE user_id = $3 AND creator_id = $4',
+          [totalShares, totalCost / totalShares, userId, creatorId]
+        );
       } else {
-        db.prepare(
-          'INSERT INTO portfolios (id, user_id, creator_id, shares, avg_buy_price) VALUES (?, ?, ?, ?, ?)'
-        ).run(uuid(), userId, creatorId, shares, price);
+        await client.query(
+          'INSERT INTO portfolios (id, user_id, creator_id, shares, avg_buy_price) VALUES ($1, $2, $3, $4, $5)',
+          [uuid(), userId, creatorId, shares, price]
+        );
       }
 
-      db.prepare(
-        'INSERT INTO transactions (id, user_id, creator_id, type, shares, price, total) VALUES (?, ?, ?, ?, ?, ?, ?)'
-      ).run(uuid(), userId, creatorId, type, shares, price, total);
+      await client.query(
+        'INSERT INTO transactions (id, user_id, creator_id, type, shares, price, total) VALUES ($1, $2, $3, $4, $5, $6, $7)',
+        [uuid(), userId, creatorId, type, shares, price, total]
+      );
 
-      return { success: true, balance: newBalance };
-    }
-
-    if (type === 'SELL') {
-      const holding = db.prepare(
-        'SELECT shares FROM portfolios WHERE user_id = ? AND creator_id = ?'
-      ).get(userId, creatorId);
+      await client.query('COMMIT');
+      res.json({ success: true, balance: newBalance });
+    } else if (type === 'SELL') {
+      const { rows: holdingRows } = await client.query(
+        'SELECT shares FROM portfolios WHERE user_id = $1 AND creator_id = $2',
+        [userId, creatorId]
+      );
+      const holding = holdingRows[0];
       if (!holding || holding.shares < shares) throw new Error('Insufficient shares');
 
       const newBalance = profile.balance + total;
-      db.prepare("UPDATE profiles SET balance = ?, updated_at = datetime('now') WHERE id = ?")
-        .run(newBalance, userId);
+      await client.query('UPDATE profiles SET balance = $1, updated_at = NOW() WHERE id = $2', [newBalance, userId]);
 
       const remainingShares = holding.shares - shares;
       if (remainingShares < 0.0001) {
-        db.prepare('DELETE FROM portfolios WHERE user_id = ? AND creator_id = ?').run(userId, creatorId);
+        await client.query('DELETE FROM portfolios WHERE user_id = $1 AND creator_id = $2', [userId, creatorId]);
       } else {
-        db.prepare(
-          "UPDATE portfolios SET shares = ?, updated_at = datetime('now') WHERE user_id = ? AND creator_id = ?"
-        ).run(remainingShares, userId, creatorId);
+        await client.query(
+          'UPDATE portfolios SET shares = $1, updated_at = NOW() WHERE user_id = $2 AND creator_id = $3',
+          [remainingShares, userId, creatorId]
+        );
       }
 
-      db.prepare(
-        'INSERT INTO transactions (id, user_id, creator_id, type, shares, price, total) VALUES (?, ?, ?, ?, ?, ?, ?)'
-      ).run(uuid(), userId, creatorId, type, shares, price, total);
+      await client.query(
+        'INSERT INTO transactions (id, user_id, creator_id, type, shares, price, total) VALUES ($1, $2, $3, $4, $5, $6, $7)',
+        [uuid(), userId, creatorId, type, shares, price, total]
+      );
 
-      return { success: true, balance: newBalance };
+      await client.query('COMMIT');
+      res.json({ success: true, balance: newBalance });
     }
-  });
-
-  try {
-    const result = executeTrade();
-    res.json(result);
   } catch (err) {
+    await client.query('ROLLBACK');
     console.error('[Trade] Error:', err.message);
     res.status(400).json({ error: err.message });
+  } finally {
+    client.release();
   }
 });
 

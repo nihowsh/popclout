@@ -5,38 +5,40 @@ import { requireAuth, requireAdmin } from '../middleware/auth.js';
 
 const router = Router();
 
-router.get('/', requireAdmin, (req, res) => {
+router.get('/', requireAdmin, async (req, res) => {
   const status = req.query.status || null;
   try {
-    const rows = status
-      ? db.prepare('SELECT * FROM creator_submissions WHERE status = ? ORDER BY created_at DESC').all(status)
-      : db.prepare('SELECT * FROM creator_submissions ORDER BY created_at DESC').all();
+    const { rows } = status
+      ? await db.query('SELECT * FROM creator_submissions WHERE status = $1 ORDER BY created_at DESC', [status])
+      : await db.query('SELECT * FROM creator_submissions ORDER BY created_at DESC');
     res.json(rows);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 });
 
-router.post('/', requireAuth, (req, res) => {
+router.post('/', requireAuth, async (req, res) => {
   const { name, handle, platform, reason } = req.body;
   try {
     const id = uuid();
-    db.prepare(
-      'INSERT INTO creator_submissions (id, name, handle, platform, reason, submitted_by) VALUES (?, ?, ?, ?, ?, ?)'
-    ).run(id, name || null, handle || null, platform || null, reason || null, req.user.id);
-    const row = db.prepare('SELECT * FROM creator_submissions WHERE id = ?').get(id);
-    res.json(row);
+    await db.query(
+      'INSERT INTO creator_submissions (id, name, handle, platform, reason, submitted_by) VALUES ($1, $2, $3, $4, $5, $6)',
+      [id, name || null, handle || null, platform || null, reason || null, req.user.id]
+    );
+    const { rows } = await db.query('SELECT * FROM creator_submissions WHERE id = $1', [id]);
+    res.json(rows[0]);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 });
 
-router.patch('/:id/review', requireAdmin, (req, res) => {
+router.patch('/:id/review', requireAdmin, async (req, res) => {
   const { status, reviewedBy } = req.body;
   try {
-    db.prepare(
-      "UPDATE creator_submissions SET status = ?, reviewed_by = ?, reviewed_at = datetime('now') WHERE id = ?"
-    ).run(status, reviewedBy || req.user.id, req.params.id);
+    await db.query(
+      'UPDATE creator_submissions SET status = $1, reviewed_by = $2, reviewed_at = NOW() WHERE id = $3',
+      [status, reviewedBy || req.user.id, req.params.id]
+    );
     res.json({ success: true });
   } catch (err) {
     res.status(500).json({ error: err.message });

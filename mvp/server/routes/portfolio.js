@@ -4,12 +4,12 @@ import { requireAuth } from '../middleware/auth.js';
 
 const router = Router();
 
-router.get('/:userId', requireAuth, (req, res) => {
+router.get('/:userId', requireAuth, async (req, res) => {
   if (req.user.id !== req.params.userId && req.user.role !== 'admin' && req.user.role !== 'owner') {
     return res.status(403).json({ error: 'Forbidden' });
   }
   try {
-    const rows = db.prepare('SELECT * FROM portfolios WHERE user_id = ?').all(req.params.userId);
+    const { rows } = await db.query('SELECT * FROM portfolios WHERE user_id = $1', [req.params.userId]);
     res.json(rows);
   } catch (err) {
     res.status(500).json({ error: err.message });

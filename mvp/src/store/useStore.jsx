@@ -211,6 +211,22 @@ function reducer(state, action) {
       return { ...state, balance: action.balance };
     }
 
+    case 'SET_PRICES': {
+      // Load last-known prices from the server to resume from where we left off
+      const serverPrices = action.prices || {};
+      const creators = state.creators.map((c) => {
+        const saved = serverPrices[c.id];
+        if (!saved || !isFinite(saved) || saved <= 0) return c;
+        return {
+          ...c,
+          price: saved,
+          prevPrice: saved,
+          priceHistory: [...(c.priceHistory || [c.basePrice]).slice(-18), saved],
+        };
+      });
+      return { ...state, creators };
+    }
+
     case 'UPDATE_PRICES': {
       const { updatedCreators, updatedDemandData } = updateCreatorPrices(
         state.creators,
@@ -317,23 +333,59 @@ export function StoreProvider({ children }) {
   const intervalRef = useRef(null);
   const { user, refreshProfile } = useAuth();
 
-  // ── Load creators from DB on mount (so admin edits persist across restarts) ──
+  // ── Load creators + saved prices from DB on mount ──
   useEffect(() => {
-    async function loadCreators() {
+    async function loadCreatorsAndPrices() {
       try {
-        const res = await fetch('/api/creators');
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        if (Array.isArray(data) && data.length > 0) {
-          dispatch({ type: 'LOAD_CREATORS_FROM_DB', creators: data });
-          console.log(`[Store] Loaded ${data.length} creators from DB`);
+        const [creatorsRes, pricesRes] = await Promise.all([
+          fetch('/api/creators'),
+          fetch('/api/prices'),
+        ]);
+
+        if (creatorsRes.ok) {
+          const data = await creatorsRes.json();
+          if (Array.isArray(data) && data.length > 0) {
+            dispatch({ type: 'LOAD_CREATORS_FROM_DB', creators: data });
+            console.log(`[Store] Loaded ${data.length} creators from DB`);
+          }
+        }
+
+        if (pricesRes.ok) {
+          const prices = await pricesRes.json();
+          if (prices && Object.keys(prices).length > 0) {
+            dispatch({ type: 'SET_PRICES', prices });
+            console.log(`[Store] Restored ${Object.keys(prices).length} prices from DB`);
+          }
         }
       } catch (err) {
-        console.warn('[Store] Could not load creators from DB, using seed data:', err.message);
+        console.warn('[Store] Could not load from DB, using seed data:', err.message);
       }
     }
-    loadCreators();
+    loadCreatorsAndPrices();
   }, []);
+
+  // ── Persist prices to DB every 30 seconds ──
+  useEffect(() => {
+    const savePrices = async () => {
+      try {
+        const priceMap = {};
+        for (const c of state.creators) {
+          if (c.price && isFinite(c.price) && c.price > 0) {
+            priceMap[c.id] = c.price;
+          }
+        }
+        if (Object.keys(priceMap).length === 0) return;
+        await fetch('/api/prices', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(priceMap),
+        });
+      } catch (_) {}
+    };
+
+    const interval = setInterval(savePrices, 30_000);
+    return () => clearInterval(interval);
+  }, [state.creators]);
 
   // ── Load portfolio & transactions from Supabase on mount ──
   useEffect(() => {

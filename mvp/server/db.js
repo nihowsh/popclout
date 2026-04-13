@@ -1,37 +1,37 @@
-import Database from 'better-sqlite3';
-import { join, dirname } from 'path';
-import { fileURLToPath } from 'url';
-import { mkdirSync } from 'fs';
+import pkg from 'pg';
+const { Pool } = pkg;
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const DATA_DIR = join(__dirname, '../data');
-mkdirSync(DATA_DIR, { recursive: true });
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  ssl: process.env.DATABASE_URL?.includes('localhost') ? false : { rejectUnauthorized: false },
+  max: 10,
+  idleTimeoutMillis: 30000,
+});
 
-const db = new Database(join(DATA_DIR, 'popclout.db'));
+pool.on('error', (err) => {
+  console.error('[DB] Unexpected pool error:', err.message);
+});
 
-db.pragma('journal_mode = WAL');
-db.pragma('foreign_keys = ON');
-
-db.exec(`
+const schema = `
   CREATE TABLE IF NOT EXISTS profiles (
     id TEXT PRIMARY KEY,
     username TEXT UNIQUE NOT NULL,
     email TEXT UNIQUE NOT NULL,
     password_hash TEXT NOT NULL,
-    balance REAL DEFAULT 1000.0,
+    balance FLOAT DEFAULT 1000.0,
     role TEXT DEFAULT 'user',
     avatar_url TEXT,
-    created_at TEXT DEFAULT (datetime('now')),
-    updated_at TEXT DEFAULT (datetime('now'))
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW()
   );
 
   CREATE TABLE IF NOT EXISTS portfolios (
     id TEXT PRIMARY KEY,
     user_id TEXT NOT NULL,
     creator_id TEXT NOT NULL,
-    shares REAL NOT NULL DEFAULT 0,
-    avg_buy_price REAL NOT NULL DEFAULT 0,
-    updated_at TEXT DEFAULT (datetime('now')),
+    shares FLOAT NOT NULL DEFAULT 0,
+    avg_buy_price FLOAT NOT NULL DEFAULT 0,
+    updated_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE(user_id, creator_id)
   );
 
@@ -40,10 +40,10 @@ db.exec(`
     user_id TEXT NOT NULL,
     creator_id TEXT NOT NULL,
     type TEXT NOT NULL,
-    shares REAL NOT NULL,
-    price REAL NOT NULL,
-    total REAL NOT NULL,
-    created_at TEXT DEFAULT (datetime('now'))
+    shares FLOAT NOT NULL,
+    price FLOAT NOT NULL,
+    total FLOAT NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT NOW()
   );
 
   CREATE TABLE IF NOT EXISTS creators (
@@ -53,7 +53,7 @@ db.exec(`
     asset_type TEXT DEFAULT 'creator',
     category TEXT,
     description TEXT,
-    base_price REAL DEFAULT 10,
+    base_price FLOAT DEFAULT 10,
     avatar TEXT,
     banner_gradient TEXT,
     social_youtube TEXT,
@@ -64,11 +64,11 @@ db.exec(`
     platforms TEXT DEFAULT '{}',
     total_followers INTEGER DEFAULT 0,
     api_ids TEXT DEFAULT '{}',
-    growth_rate REAL DEFAULT 0.01,
+    growth_rate FLOAT DEFAULT 0.01,
     verified INTEGER DEFAULT 1,
     created_by TEXT,
-    created_at TEXT DEFAULT (datetime('now')),
-    updated_at TEXT DEFAULT (datetime('now'))
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW()
   );
 
   CREATE TABLE IF NOT EXISTS logs (
@@ -76,7 +76,7 @@ db.exec(`
     type TEXT DEFAULT 'admin',
     action TEXT,
     details TEXT DEFAULT '{}',
-    created_at TEXT DEFAULT (datetime('now'))
+    created_at TIMESTAMPTZ DEFAULT NOW()
   );
 
   CREATE TABLE IF NOT EXISTS creator_submissions (
@@ -88,9 +88,31 @@ db.exec(`
     submitted_by TEXT,
     status TEXT DEFAULT 'pending',
     reviewed_by TEXT,
-    reviewed_at TEXT,
-    created_at TEXT DEFAULT (datetime('now'))
+    reviewed_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ DEFAULT NOW()
   );
-`);
+
+  CREATE TABLE IF NOT EXISTS creator_prices (
+    creator_id TEXT PRIMARY KEY,
+    current_price FLOAT NOT NULL,
+    updated_at TIMESTAMPTZ DEFAULT NOW()
+  );
+`;
+
+async function initSchema() {
+  try {
+    await pool.query(schema);
+    console.log('[DB] PostgreSQL schema ready');
+  } catch (err) {
+    console.error('[DB] Schema init error:', err.message);
+  }
+}
+
+initSchema();
+
+const db = {
+  query: (text, params) => pool.query(text, params),
+  pool,
+};
 
 export default db;

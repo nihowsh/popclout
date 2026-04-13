@@ -12,6 +12,7 @@ import creatorRoutes from './routes/creators.js';
 import logRoutes from './routes/logs.js';
 import submissionRoutes from './routes/submissions.js';
 import adminRoutes from './routes/admin.js';
+import priceRoutes from './routes/prices.js';
 
 process.on('uncaughtException', (err) => {
   console.error('[Server] Uncaught exception (kept alive):', err.message);
@@ -39,6 +40,7 @@ app.use('/api/creators', creatorRoutes);
 app.use('/api/logs', logRoutes);
 app.use('/api/submissions', submissionRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/prices', priceRoutes);
 
 app.get('/api/health', (_, res) => res.json({ ok: true }));
 
