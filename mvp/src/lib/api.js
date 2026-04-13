@@ -16,9 +16,21 @@ async function request(path, options = {}) {
   const token = getToken();
   const headers = { 'Content-Type': 'application/json', ...options.headers };
   if (token) headers['Authorization'] = `Bearer ${token}`;
-  const res = await fetch(path, { ...options, headers });
+
+  let res;
+  try {
+    res = await fetch(path, { ...options, headers });
+  } catch (err) {
+    throw new Error('Cannot reach the server. Please try again.');
+  }
+
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || `Request failed: ${res.status}`);
+
+  if (res.status === 502 || res.status === 503 || res.status === 504) {
+    throw new Error('Server is temporarily unavailable. Please try again in a moment.');
+  }
+
+  if (!res.ok) throw new Error(data.error || `Something went wrong (${res.status}). Please try again.`);
   return data;
 }
 
