@@ -37,3 +37,9 @@ externalPort = 80
 deploymentTarget = "static"
 build = ["bash", "-c", "cd mvp && npm run build"]
 publicDir = "mvp/dist"
+
+[userenv]
+
+[userenv.shared]
+VITE_SUPABASE_URL = "https://ezktksqhtkzwvyyryklh.supabase.co"
+VITE_SUPABASE_ANON_KEY = "sb_publishable_Q7yIYFiSrZRi_0ifcAejuA_2RtY4C-b"
