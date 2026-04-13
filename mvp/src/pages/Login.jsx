@@ -112,12 +112,6 @@ export default function Login() {
           {error && (
             <div className="mb-4 rounded-lg bg-error/10 px-4 py-3 text-sm text-error">
               {error}
-              {error.toLowerCase().includes('database error') && (
-                <div className="mt-2 pt-2 border-t border-error/20 text-xs">
-                  <p className="font-bold mb-1">⚡ Quick Fix Required (one-time):</p>
-                  <p>Open your <a href="https://supabase.com/dashboard/project/ljyyoehpikkmlexgujih/sql" target="_blank" rel="noopener" className="underline font-bold hover:text-error/80">Supabase SQL Editor</a>, paste the contents of <code className="bg-error/20 px-1 rounded">supabase/FIX_SIGNUP.sql</code>, and click Run.</p>
-                </div>
-              )}
             </div>
           )}
 

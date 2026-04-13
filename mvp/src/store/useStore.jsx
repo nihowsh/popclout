@@ -321,7 +321,7 @@ export function StoreProvider({ children }) {
   useEffect(() => {
     async function loadCreators() {
       try {
-        const res = await fetch('/api/admin/creators');
+        const res = await fetch('/api/creators');
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         if (Array.isArray(data) && data.length > 0) {

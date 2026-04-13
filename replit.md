@@ -4,42 +4,79 @@
 Popclout is a web application where users can trade "shares" (clout) of social media creators and athletes. Prices are driven by a dynamic attention score calculated from real social media metrics (followers, engagement, views, etc).
 
 ## Tech Stack
-- **Frontend**: React 19 + Vite 6
+- **Frontend**: React 19 + Vite 6 (port 5000)
+- **Backend**: Express.js + SQLite via better-sqlite3 (port 3001)
+- **Auth**: JWT tokens stored in localStorage (30-day expiry, bcryptjs for password hashing)
 - **Styling**: Tailwind CSS 4
 - **Routing**: React Router 7
-- **Backend/Auth/DB**: Supabase (PostgreSQL + Auth + Realtime)
 - **Package Manager**: npm
+
+## Architecture
+The app runs two processes via `concurrently`:
+1. **Express API server** on port 3001 (`mvp/server/index.js`)
+2. **Vite dev server** on port 5000 (`mvp/vite.config.js`)
+
+Vite proxies all `/api/*` requests to the Express server. Social API proxies (Spotify, Twitch, Instagram, ESPN) are also handled at the Vite level.
 
 ## Project Structure
 ```
-mvp/                    ← Main React application
+mvp/
+  server/                   ← Express backend
+    index.js                ← App entry point (port 3001)
+    db.js                   ← SQLite setup + schema
+    middleware/auth.js      ← JWT auth middleware
+    routes/
+      auth.js               ← signup, login, /me
+      profile.js            ← GET/PATCH profile
+      portfolio.js          ← GET portfolio
+      transactions.js       ← GET transactions
+      trade.js              ← POST trade (atomic SQLite tx)
+      creators.js           ← CRUD creators
+      logs.js               ← GET/POST logs
+      submissions.js        ← GET/POST/PATCH creator submissions
+      admin.js              ← GET users, set-role
+  data/
+    popclout.db             ← SQLite database (auto-created)
   src/
-    components/         ← UI components (CreatorCard, Header, NavBar, Sparkline)
-    pages/              ← Landing, Home, Explore, CreatorProfile, Vault, AdminPanel
-    services/           ← dataSync.js (API fetcher), database.js (Supabase queries)
-    utils/              ← priceEngine.js (Attention Score pipeline)
-    store/              ← useStore.jsx (global state with 3-second price loop)
-  supabase/             ← SQL schema and setup scripts
-  vite.config.js        ← Vite config with server-side admin proxy + API proxies
+    lib/api.js              ← Fetch wrapper with JWT auth header
+    hooks/useAuth.jsx       ← Auth context (JWT-based)
+    services/database.js    ← All API calls (wraps api.js)
+    components/             ← UI components
+    pages/                  ← Landing, Home, Explore, CreatorProfile, Vault, AdminPanel, etc.
+    store/useStore.jsx      ← Global state with 3-second price loop
+    utils/priceEngine.js    ← Attention Score pipeline
+    data/creators.js        ← Seed creator data
 ```
 
-## Environment Variables Required
-- `VITE_SUPABASE_URL` — Your Supabase project URL
-- `VITE_SUPABASE_ANON_KEY` — Supabase anonymous/public key
-- `SUPABASE_SERVICE_ROLE_KEY` — Service role key (for admin proxy, server-side only)
-- `SPOTIFY_CLIENT_ID` / `SPOTIFY_CLIENT_SECRET` — Spotify API credentials
-- `TWITCH_CLIENT_ID` / `TWITCH_CLIENT_SECRET` — Twitch API credentials
+## Database Tables (SQLite)
+- `profiles` — users with balance, role, password hash
+- `portfolios` — user holdings (user_id + creator_id + shares + avg_buy_price)
+- `transactions` — full trade history
+- `creators` — admin-managed creator list (overrides seed data)
+- `logs` — admin activity log
+- `creator_submissions` — creator applications from users
 
-## Dev Server
-- Runs on `0.0.0.0:5000` via `cd mvp && npm run dev`
-- Vite's `allowedHosts: true` is set for Replit's proxy environment
+## Auth System
+- **JWT** stored in `localStorage` as `pc_token`
+- Sent as `Authorization: Bearer <token>` on all API requests
+- 30-day expiry, bcryptjs hashing
+- Role system: `user` / `admin` / `owner`
+- Owner email hardcoded: `xakky.plays@gmail.com` (always gets owner role)
 
 ## Key Features
-- **Attention Market**: Creator prices driven by real-world social metrics, not just trading
+- **Attention Market**: Creator prices driven by real-world social metrics
 - **Live Price Engine**: 3-second update loop with normalization, momentum, and smoothing
-- **Admin Panel**: Server-side Supabase admin proxy (bypasses RLS) in vite.config.js
-- **API Proxies**: Spotify, Twitch, Instagram, ESPN Cricinfo proxied through Vite dev server
-- **Trading Simulation**: Virtual balance (1000 PC) with buy/sell spread and circuit breakers
+- **Atomic Trades**: Buy/sell wrapped in SQLite transactions (balance + portfolio + history updated atomically)
+- **Admin Panel**: Creator CRUD, user management, log viewer
+- **Social API Proxies**: Spotify, Twitch, Instagram, ESPN Cricinfo proxied through Vite
 
-## Deployment
-- Static site deployment: `cd mvp && npm run build` → serves `mvp/dist`
+## Environment Variables (optional)
+- `JWT_SECRET` — JWT signing secret (defaults to a dev value)
+- `SPOTIFY_CLIENT_ID` / `SPOTIFY_CLIENT_SECRET` — Spotify API
+- `TWITCH_CLIENT_ID` / `TWITCH_CLIENT_SECRET` — Twitch API
+
+## Running
+```bash
+cd mvp && npm run dev
+# Starts both the Express server (port 3001) and Vite (port 5000)
+```
