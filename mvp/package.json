@@ -4,7 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "concurrently --kill-others \"node server/index.js\" \"vite\"",
+    "dev": "concurrently --names \"api,vite\" \"node server/index.js\" \"vite\"",
     "server": "node server/index.js",
     "build": "vite build",
     "lint": "eslint .",

@@ -23,14 +23,20 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     const token = getToken();
     if (!token) { setLoading(false); return; }
-    api.get('/api/auth/me')
-      .then(async (p) => {
+
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 5000);
+
+    api.get('/api/auth/me', { signal: controller.signal })
+      .then((p) => {
         const sessionUser = { id: p.id, username: p.username, email: p.email };
         setUser(sessionUser);
         setProfile(p);
       })
       .catch(() => { clearToken(); })
-      .finally(() => setLoading(false));
+      .finally(() => { clearTimeout(timeout); setLoading(false); });
+
+    return () => { clearTimeout(timeout); controller.abort(); };
   }, []);
 
   const signup = useCallback(async (username, email, password) => {
@@ -85,6 +91,14 @@ export function AuthProvider({ children }) {
 
 export function useAuth() {
   const context = useContext(AuthContext);
-  if (!context) throw new Error('useAuth must be used within an AuthProvider');
+  if (!context) {
+    return {
+      user: null, profile: null, loading: false,
+      isAuthenticated: false, role: 'user',
+      isOwner: false, isAdmin: false, isUser: true,
+      login: async () => {}, signup: async () => {},
+      logout: () => {}, refreshProfile: async () => {},
+    };
+  }
   return context;
 }

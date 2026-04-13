@@ -11,6 +11,9 @@ export default defineConfig(({ mode }) => {
       host: '0.0.0.0',
       port: 5000,
       allowedHosts: true,
+      watch: {
+        ignored: ['**/data/**', '**/data/*.db', '**/data/*.db-wal', '**/data/*.db-shm'],
+      },
       proxy: {
         // ── External social API proxies (must come before the /api catch-all) ──
 
