@@ -6,7 +6,9 @@ import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 import { createProxyMiddleware } from 'http-proxy-middleware';
 
+import session from 'express-session';
 import authRoutes from './routes/auth.js';
+import googleAuthRoutes from './routes/google-auth.js';
 import profileRoutes from './routes/profile.js';
 import portfolioRoutes from './routes/portfolio.js';
 import transactionRoutes from './routes/transactions.js';
@@ -33,7 +35,15 @@ async function start() {
   app.use(cors({ origin: true, credentials: true }));
   app.use(express.json());
 
+  app.use(session({
+    secret: process.env.SESSION_SECRET || 'popclout-dev-secret',
+    resave: false,
+    saveUninitialized: false,
+    cookie: { secure: false, maxAge: 10 * 60 * 1000 }, // 10 min — only used for OAuth state
+  }));
+
   app.use('/api/auth', authRoutes);
+  app.use('/api/auth', googleAuthRoutes);
   app.use('/api/profile', profileRoutes);
   app.use('/api/portfolio', portfolioRoutes);
   app.use('/api/transactions', transactionRoutes);

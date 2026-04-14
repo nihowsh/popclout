@@ -14,6 +14,7 @@ import Notifications from './pages/Notifications';
 import AdminPanel from './pages/AdminPanel';
 import LogsPage from './pages/Logs';
 import SubmitCreator from './pages/SubmitCreator';
+import AuthCallback from './pages/AuthCallback';
 
 // Error boundary to prevent white/blank screens
 class ErrorBoundary extends Component {
@@ -87,6 +88,7 @@ function AppRoutes() {
       {/* Public */}
       <Route path="/" element={<PublicOnly><Landing /></PublicOnly>} />
       <Route path="/login" element={<PublicOnly><Login /></PublicOnly>} />
+      <Route path="/auth/callback" element={<AuthCallback />} />
 
       {/* Protected — all share the AppLayout */}
       <Route element={<AppLayout />}>

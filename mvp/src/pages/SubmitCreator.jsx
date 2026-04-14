@@ -140,7 +140,7 @@ export default function SubmitCreator() {
             </div>
             <div>
               <label className="block text-xs font-bold uppercase text-on-surface-variant tracking-wider mb-1">Suggested Price</label>
-              <input type="number" step="0.01" min="10" value={form.base_price} onChange={e => setForm({...form, base_price: e.target.value})}
+              <input type="number" step="0.01" min="1" value={form.base_price} onChange={e => setForm({...form, base_price: e.target.value})}
                 className="w-full bg-surface-container-high border border-outline-variant/20 rounded-lg px-4 py-3 text-sm focus:border-primary focus:outline-none"
                 placeholder="10.00" />
             </div>
