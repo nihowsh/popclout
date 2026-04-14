@@ -101,6 +101,8 @@ const schema = `
 
 // Migrations: add columns that didn't exist in the original schema
 const migrations = `
+  ALTER TABLE profiles ADD COLUMN IF NOT EXISTS replit_id TEXT;
+  CREATE UNIQUE INDEX IF NOT EXISTS profiles_replit_id_idx ON profiles (replit_id) WHERE replit_id IS NOT NULL;
   ALTER TABLE creators ADD COLUMN IF NOT EXISTS banner TEXT;
   ALTER TABLE creator_submissions ADD COLUMN IF NOT EXISTS asset_type TEXT;
   ALTER TABLE creator_submissions ADD COLUMN IF NOT EXISTS category TEXT;

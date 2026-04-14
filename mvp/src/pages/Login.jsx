@@ -2,6 +2,18 @@ import { useState } from 'react';
 import { useAuth } from '../hooks/useAuth.jsx';
 import { useSearchParams, Link } from 'react-router-dom';
 
+function ReplitIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M4 4h6v6H4V4z" fill="#F26207"/>
+      <path d="M10 4h6v6h-6V4z" fill="#F26207" opacity="0.7"/>
+      <path d="M4 10h6v6H4v-6z" fill="#F26207" opacity="0.7"/>
+      <path d="M10 10h6v6h-6v-6z" fill="#F26207"/>
+      <path d="M10 16h6v4h-6v-4z" fill="#F26207" opacity="0.5"/>
+    </svg>
+  );
+}
+
 function GoogleIcon() {
   return (
     <svg width="18" height="18" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
@@ -193,13 +205,13 @@ export default function Login() {
             <div className="flex-1 h-px bg-white/[0.06]" />
           </div>
 
-          {/* Google sign-in */}
+          {/* Replit sign-in */}
           <a
-            href="/api/auth/google"
+            href="/api/auth/replit"
             className="mt-4 flex w-full items-center justify-center gap-3 rounded-xl border border-white/[0.08] bg-white/[0.04] py-3 text-sm font-semibold text-on-surface transition-all hover:bg-white/[0.08] hover:border-white/[0.15] active:scale-[0.98]"
           >
-            <GoogleIcon />
-            Continue with Google
+            <ReplitIcon />
+            Continue with Replit
           </a>
 
           {/* Footer hint */}

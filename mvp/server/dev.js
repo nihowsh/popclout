@@ -9,6 +9,7 @@ import { createProxyMiddleware } from 'http-proxy-middleware';
 import session from 'express-session';
 import authRoutes from './routes/auth.js';
 import googleAuthRoutes from './routes/google-auth.js';
+import replitAuthRoutes from './routes/replit-auth.js';
 import profileRoutes from './routes/profile.js';
 import portfolioRoutes from './routes/portfolio.js';
 import transactionRoutes from './routes/transactions.js';
@@ -44,6 +45,7 @@ async function start() {
 
   app.use('/api/auth', authRoutes);
   app.use('/api/auth', googleAuthRoutes);
+  app.use('/api/auth', replitAuthRoutes);
   app.use('/api/profile', profileRoutes);
   app.use('/api/portfolio', portfolioRoutes);
   app.use('/api/transactions', transactionRoutes);
