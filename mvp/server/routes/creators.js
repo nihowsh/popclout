@@ -15,7 +15,7 @@ router.get('/', async (req, res) => {
 });
 
 router.post('/', requireAdmin, async (req, res) => {
-  const { name, handle, asset_type, category, description, base_price, avatar,
+  const { name, handle, asset_type, category, description, base_price, avatar, banner,
     banner_gradient, social_youtube, social_instagram, social_tiktok, social_twitch,
     social_spotify, platforms, total_followers, api_ids, growth_rate, verified } = req.body;
   if (!name) return res.status(400).json({ error: 'Name is required' });
@@ -23,14 +23,14 @@ router.post('/', requireAdmin, async (req, res) => {
   try {
     await db.query(
       `INSERT INTO creators
-        (id, name, handle, asset_type, category, description, base_price, avatar,
+        (id, name, handle, asset_type, category, description, base_price, avatar, banner,
          banner_gradient, social_youtube, social_instagram, social_tiktok, social_twitch,
          social_spotify, platforms, total_followers, api_ids, growth_rate, verified, created_by)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21)
        ON CONFLICT (id) DO NOTHING`,
       [
         id, name, handle || null, asset_type || 'creator', category || null, description || null,
-        base_price || 10, avatar || null, banner_gradient || null,
+        base_price || 10, avatar || null, banner || null, banner_gradient || null,
         social_youtube || null, social_instagram || null, social_tiktok || null,
         social_twitch || null, social_spotify || null,
         typeof platforms === 'object' ? JSON.stringify(platforms) : (platforms || '{}'),
@@ -47,7 +47,7 @@ router.post('/', requireAdmin, async (req, res) => {
 });
 
 router.patch('/:id', requireAdmin, async (req, res) => {
-  const allowed = ['name','handle','asset_type','category','description','base_price','avatar',
+  const allowed = ['name','handle','asset_type','category','description','base_price','avatar','banner',
     'banner_gradient','social_youtube','social_instagram','social_tiktok','social_twitch',
     'social_spotify','platforms','total_followers','api_ids','growth_rate','verified'];
   const updates = [];

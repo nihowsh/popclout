@@ -99,9 +99,26 @@ const schema = `
   );
 `;
 
+// Migrations: add columns that didn't exist in the original schema
+const migrations = `
+  ALTER TABLE creators ADD COLUMN IF NOT EXISTS banner TEXT;
+  ALTER TABLE creator_submissions ADD COLUMN IF NOT EXISTS asset_type TEXT;
+  ALTER TABLE creator_submissions ADD COLUMN IF NOT EXISTS category TEXT;
+  ALTER TABLE creator_submissions ADD COLUMN IF NOT EXISTS description TEXT;
+  ALTER TABLE creator_submissions ADD COLUMN IF NOT EXISTS avatar TEXT;
+  ALTER TABLE creator_submissions ADD COLUMN IF NOT EXISTS banner TEXT;
+  ALTER TABLE creator_submissions ADD COLUMN IF NOT EXISTS social_youtube TEXT;
+  ALTER TABLE creator_submissions ADD COLUMN IF NOT EXISTS social_instagram TEXT;
+  ALTER TABLE creator_submissions ADD COLUMN IF NOT EXISTS social_tiktok TEXT;
+  ALTER TABLE creator_submissions ADD COLUMN IF NOT EXISTS social_twitch TEXT;
+  ALTER TABLE creator_submissions ADD COLUMN IF NOT EXISTS social_spotify TEXT;
+  ALTER TABLE creator_submissions ADD COLUMN IF NOT EXISTS base_price FLOAT DEFAULT 10;
+`;
+
 async function initSchema() {
   try {
     await pool.query(schema);
+    await pool.query(migrations);
     console.log('[DB] PostgreSQL schema ready');
   } catch (err) {
     console.error('[DB] Schema init error:', err.message);

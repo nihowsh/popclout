@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '../hooks/useAuth';
 import { useStore } from '../store/useStore';
 import { Navigate } from 'react-router-dom';
-import { addCreator, updateCreator, deleteCreator, fetchAllUsers, setUserRole, insertLog, fetchSubmissions, reviewSubmission } from '../services/database';
+import { addCreator, updateCreator, deleteCreator, fetchAllUsers, setUserRole, insertLog, fetchSubmissions, reviewSubmission, updateSubmission } from '../services/database';
 
 const ASSET_TYPES = ['creator', 'artist', 'actor', 'athlete'];
 const CATEGORIES = ['Entertainment', 'Comedy', 'Comedy/Roast', 'Gaming', 'Gaming/Streaming', 'Gaming/Entertainment', 'Music', 'Bollywood', 'Hollywood', 'Cricket', 'Football', 'Basketball'];
@@ -46,6 +46,8 @@ export default function AdminPanel() {
   const [submissions, setSubmissions] = useState([]);
   const [loadingSubmissions, setLoadingSubmissions] = useState(false);
   const [submissionFilter, setSubmissionFilter] = useState('pending');
+  const [editingSubId, setEditingSubId] = useState(null);
+  const [editSubForm, setEditSubForm] = useState({});
 
   // Redirect non-admins
   if (!isAdmin) return <Navigate to="/dashboard" replace />;
@@ -162,6 +164,40 @@ export default function AdminPanel() {
       showMessage(err.message, true);
     } finally {
       setLoadingSubmissions(false);
+    }
+  };
+
+  const handleStartEditSub = (s) => {
+    setEditingSubId(s.id);
+    setEditSubForm({
+      name: s.name || '',
+      handle: s.handle || '',
+      asset_type: s.asset_type || 'creator',
+      category: s.category || 'Entertainment',
+      description: s.description || '',
+      base_price: String(s.base_price || '10'),
+      avatar: s.avatar || '',
+      banner: s.banner || '',
+      social_youtube: s.social_youtube || '',
+      social_instagram: s.social_instagram || '',
+      social_tiktok: s.social_tiktok || '',
+      social_twitch: s.social_twitch || '',
+      social_spotify: s.social_spotify || '',
+      reason: s.reason || '',
+    });
+  };
+
+  const handleSaveSubEdit = async () => {
+    try {
+      const updated = await updateSubmission(editingSubId, {
+        ...editSubForm,
+        base_price: parseFloat(editSubForm.base_price) || 10,
+      });
+      setSubmissions(submissions.map(s => s.id === editingSubId ? { ...s, ...updated } : s));
+      setEditingSubId(null);
+      showMessage('Submission updated');
+    } catch (err) {
+      showMessage(err.message, true);
     }
   };
 
@@ -351,7 +387,7 @@ export default function AdminPanel() {
               </div>
               <div>
                 <label className="block text-xs font-bold uppercase text-on-surface-variant tracking-wider mb-1">Base Price</label>
-                <input type="number" step="0.01" value={form.base_price} onChange={e => setForm({...form, base_price: e.target.value})}
+                <input type="number" step="0.01" min="10" value={form.base_price} onChange={e => setForm({...form, base_price: e.target.value})}
                   className="w-full bg-surface-container-high border border-outline-variant/20 rounded-lg px-4 py-3 text-sm focus:border-primary focus:outline-none"
                   placeholder="10.00" />
               </div>
@@ -487,75 +523,196 @@ export default function AdminPanel() {
               <p className="text-on-surface-variant">No {submissionFilter} submissions</p>
             </div>
           ) : (
-            submissions.map(s => (
-              <div key={s.id} className="bg-surface-container rounded-2xl p-5 border border-outline-variant/10">
-                <div className="flex items-start gap-4">
-                  {s.avatar ? (
-                    <img src={s.avatar} alt={s.name} className="w-12 h-12 rounded-full object-cover bg-surface-container-high" onError={e => { e.target.style.display = 'none' }} />
-                  ) : (
-                    <div className="w-12 h-12 rounded-full bg-surface-container-high flex items-center justify-center font-headline font-bold text-lg">
-                      {(s.name || '?')[0].toUpperCase()}
-                    </div>
-                  )}
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-1">
-                      <h3 className="font-headline font-bold text-sm">{s.name}</h3>
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-surface-container-high text-on-surface-variant">
-                        {s.asset_type || 'creator'}
-                      </span>
-                      <span className="text-on-surface-variant text-xs">{s.category}</span>
-                    </div>
-                    {s.handle && <p className="text-on-surface-variant text-xs mb-1">{s.handle}</p>}
-                    {s.description && <p className="text-on-surface-variant text-sm mb-2">{s.description}</p>}
-                    {s.reason && (
-                      <div className="bg-surface-container-high rounded-lg p-3 mb-2">
-                        <p className="text-[10px] font-bold uppercase text-on-surface-variant tracking-wider mb-1">Reason for submission</p>
-                        <p className="text-sm">{s.reason}</p>
+            submissions.map(s => {
+              const isEditing = editingSubId === s.id;
+              const esf = editSubForm;
+              const inputCls = 'w-full bg-surface-container border border-outline-variant/20 rounded-lg px-3 py-2 text-sm focus:border-primary focus:outline-none';
+              return (
+                <div key={s.id} className="bg-surface-container rounded-2xl p-5 border border-outline-variant/10">
+                  {/* Header row: avatar + name + edit button */}
+                  <div className="flex items-start gap-4">
+                    {(isEditing ? esf.avatar : s.avatar) ? (
+                      <img src={isEditing ? esf.avatar : s.avatar} alt={s.name} className="w-14 h-14 rounded-full object-cover bg-surface-container-high flex-shrink-0" onError={e => { e.target.style.display = 'none' }} />
+                    ) : (
+                      <div className="w-14 h-14 rounded-full bg-surface-container-high flex items-center justify-center font-headline font-bold text-xl flex-shrink-0">
+                        {(s.name || '?')[0].toUpperCase()}
                       </div>
                     )}
-                    {/* Social links */}
-                    <div className="flex gap-2 flex-wrap mb-3">
-                      {s.social_youtube && <span className="text-[10px] bg-red-500/20 text-red-400 px-2 py-0.5 rounded-full font-bold">YouTube</span>}
-                      {s.social_instagram && <span className="text-[10px] bg-pink-500/20 text-pink-400 px-2 py-0.5 rounded-full font-bold">Instagram</span>}
-                      {s.social_tiktok && <span className="text-[10px] bg-cyan-500/20 text-cyan-400 px-2 py-0.5 rounded-full font-bold">TikTok</span>}
-                      {s.social_twitch && <span className="text-[10px] bg-purple-500/20 text-purple-400 px-2 py-0.5 rounded-full font-bold">Twitch</span>}
-                      {s.social_spotify && <span className="text-[10px] bg-green-500/20 text-green-400 px-2 py-0.5 rounded-full font-bold">Spotify</span>}
+                    <div className="flex-1 min-w-0">
+                      {isEditing ? (
+                        <input value={esf.name} onChange={e => setEditSubForm({...esf, name: e.target.value})} className={inputCls} placeholder="Creator name" />
+                      ) : (
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <h3 className="font-headline font-bold text-base">{s.name}</h3>
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-surface-container-high text-on-surface-variant">
+                            {s.asset_type || 'creator'}
+                          </span>
+                          {s.category && <span className="text-on-surface-variant text-xs">{s.category}</span>}
+                          {s.base_price && <span className="text-primary text-xs font-bold">₹{s.base_price}</span>}
+                        </div>
+                      )}
+                      {!isEditing && s.handle && <p className="text-on-surface-variant text-xs mt-0.5">{s.handle}</p>}
                     </div>
-                    <p className="text-on-surface-variant text-[10px]">
-                      Submitted {new Date(s.created_at).toLocaleDateString()} by {s.submitted_by?.substring(0, 8)}...
-                    </p>
+                    {/* Edit / Cancel button */}
+                    {s.status === 'pending' && (
+                      <button
+                        onClick={() => isEditing ? setEditingSubId(null) : handleStartEditSub(s)}
+                        className="flex-shrink-0 flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface-container-high text-on-surface-variant hover:text-white text-xs font-bold transition-colors"
+                      >
+                        <span className="material-symbols-outlined" style={{ fontSize: '14px' }}>{isEditing ? 'close' : 'edit'}</span>
+                        {isEditing ? 'Cancel' : 'Edit'}
+                      </button>
+                    )}
                   </div>
+
+                  {/* Inline edit form */}
+                  {isEditing && (
+                    <div className="mt-4 space-y-3">
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-[10px] font-bold uppercase text-on-surface-variant tracking-wider mb-1">Handle</label>
+                          <input value={esf.handle} onChange={e => setEditSubForm({...esf, handle: e.target.value})} className={inputCls} placeholder="@handle" />
+                        </div>
+                        <div>
+                          <label className="block text-[10px] font-bold uppercase text-on-surface-variant tracking-wider mb-1">Type</label>
+                          <select value={esf.asset_type} onChange={e => setEditSubForm({...esf, asset_type: e.target.value})} className={inputCls}>
+                            {ASSET_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
+                          </select>
+                        </div>
+                        <div>
+                          <label className="block text-[10px] font-bold uppercase text-on-surface-variant tracking-wider mb-1">Category</label>
+                          <select value={esf.category} onChange={e => setEditSubForm({...esf, category: e.target.value})} className={inputCls}>
+                            {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
+                          </select>
+                        </div>
+                        <div>
+                          <label className="block text-[10px] font-bold uppercase text-on-surface-variant tracking-wider mb-1">Base Price (min ₹10)</label>
+                          <input type="number" min="10" step="0.01" value={esf.base_price} onChange={e => setEditSubForm({...esf, base_price: e.target.value})} className={inputCls} placeholder="10.00" />
+                        </div>
+                      </div>
+                      <div>
+                        <label className="block text-[10px] font-bold uppercase text-on-surface-variant tracking-wider mb-1">Description</label>
+                        <textarea value={esf.description} onChange={e => setEditSubForm({...esf, description: e.target.value})} rows={2} className={inputCls + ' resize-none'} placeholder="Brief description" />
+                      </div>
+                      <div>
+                        <label className="block text-[10px] font-bold uppercase text-on-surface-variant tracking-wider mb-1">Reason for submission</label>
+                        <textarea value={esf.reason} onChange={e => setEditSubForm({...esf, reason: e.target.value})} rows={2} className={inputCls + ' resize-none'} placeholder="Why should this creator be listed?" />
+                      </div>
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-[10px] font-bold uppercase text-on-surface-variant tracking-wider mb-1">Avatar URL</label>
+                          <input value={esf.avatar} onChange={e => setEditSubForm({...esf, avatar: e.target.value})} className={inputCls} placeholder="https://..." />
+                        </div>
+                        <div>
+                          <label className="block text-[10px] font-bold uppercase text-on-surface-variant tracking-wider mb-1">Banner URL</label>
+                          <input value={esf.banner} onChange={e => setEditSubForm({...esf, banner: e.target.value})} className={inputCls} placeholder="https://..." />
+                        </div>
+                        <div>
+                          <label className="block text-[10px] font-bold uppercase text-on-surface-variant tracking-wider mb-1">YouTube</label>
+                          <input value={esf.social_youtube} onChange={e => setEditSubForm({...esf, social_youtube: e.target.value})} className={inputCls} placeholder="channel URL" />
+                        </div>
+                        <div>
+                          <label className="block text-[10px] font-bold uppercase text-on-surface-variant tracking-wider mb-1">Instagram</label>
+                          <input value={esf.social_instagram} onChange={e => setEditSubForm({...esf, social_instagram: e.target.value})} className={inputCls} placeholder="profile URL" />
+                        </div>
+                        <div>
+                          <label className="block text-[10px] font-bold uppercase text-on-surface-variant tracking-wider mb-1">TikTok</label>
+                          <input value={esf.social_tiktok} onChange={e => setEditSubForm({...esf, social_tiktok: e.target.value})} className={inputCls} placeholder="profile URL" />
+                        </div>
+                        <div>
+                          <label className="block text-[10px] font-bold uppercase text-on-surface-variant tracking-wider mb-1">Twitch</label>
+                          <input value={esf.social_twitch} onChange={e => setEditSubForm({...esf, social_twitch: e.target.value})} className={inputCls} placeholder="channel URL" />
+                        </div>
+                        <div>
+                          <label className="block text-[10px] font-bold uppercase text-on-surface-variant tracking-wider mb-1">Spotify</label>
+                          <input value={esf.social_spotify} onChange={e => setEditSubForm({...esf, social_spotify: e.target.value})} className={inputCls} placeholder="artist URL" />
+                        </div>
+                      </div>
+                      <button
+                        onClick={handleSaveSubEdit}
+                        className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-black font-bold text-sm hover:opacity-90 transition-opacity"
+                      >
+                        <span className="material-symbols-outlined text-sm">save</span>
+                        Save Changes
+                      </button>
+                    </div>
+                  )}
+
+                  {/* Read-only view when not editing */}
+                  {!isEditing && (
+                    <div className="mt-3">
+                      {s.description && <p className="text-on-surface-variant text-sm mb-2">{s.description}</p>}
+                      {s.reason && (
+                        <div className="bg-surface-container-high rounded-lg p-3 mb-2">
+                          <p className="text-[10px] font-bold uppercase text-on-surface-variant tracking-wider mb-1">Reason for submission</p>
+                          <p className="text-sm">{s.reason}</p>
+                        </div>
+                      )}
+                      {/* Social links with clickable URLs */}
+                      <div className="flex gap-2 flex-wrap mb-3">
+                        {s.social_youtube && (
+                          <a href={s.social_youtube} target="_blank" rel="noopener noreferrer" className="text-[10px] bg-red-500/20 text-red-400 px-2 py-0.5 rounded-full font-bold hover:bg-red-500/30 transition-colors">
+                            YouTube ↗
+                          </a>
+                        )}
+                        {s.social_instagram && (
+                          <a href={s.social_instagram} target="_blank" rel="noopener noreferrer" className="text-[10px] bg-pink-500/20 text-pink-400 px-2 py-0.5 rounded-full font-bold hover:bg-pink-500/30 transition-colors">
+                            Instagram ↗
+                          </a>
+                        )}
+                        {s.social_tiktok && (
+                          <a href={s.social_tiktok} target="_blank" rel="noopener noreferrer" className="text-[10px] bg-cyan-500/20 text-cyan-400 px-2 py-0.5 rounded-full font-bold hover:bg-cyan-500/30 transition-colors">
+                            TikTok ↗
+                          </a>
+                        )}
+                        {s.social_twitch && (
+                          <a href={s.social_twitch} target="_blank" rel="noopener noreferrer" className="text-[10px] bg-purple-500/20 text-purple-400 px-2 py-0.5 rounded-full font-bold hover:bg-purple-500/30 transition-colors">
+                            Twitch ↗
+                          </a>
+                        )}
+                        {s.social_spotify && (
+                          <a href={s.social_spotify} target="_blank" rel="noopener noreferrer" className="text-[10px] bg-green-500/20 text-green-400 px-2 py-0.5 rounded-full font-bold hover:bg-green-500/30 transition-colors">
+                            Spotify ↗
+                          </a>
+                        )}
+                      </div>
+                      <p className="text-on-surface-variant text-[10px]">
+                        Submitted {new Date(s.created_at).toLocaleDateString()} by {s.submitted_by?.substring(0, 8)}...
+                      </p>
+                    </div>
+                  )}
+
+                  {/* Action buttons — only for pending */}
+                  {s.status === 'pending' && (
+                    <div className="flex gap-3 mt-4 pt-4 border-t border-outline-variant/10">
+                      <button
+                        onClick={() => handleReviewSubmission(s, 'approved')}
+                        className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-green-500/20 text-green-400 font-bold text-sm hover:bg-green-500/30 transition-colors"
+                      >
+                        <span className="material-symbols-outlined text-sm">check_circle</span>
+                        Approve
+                      </button>
+                      <button
+                        onClick={() => handleReviewSubmission(s, 'denied')}
+                        className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-red-500/20 text-red-400 font-bold text-sm hover:bg-red-500/30 transition-colors"
+                      >
+                        <span className="material-symbols-outlined text-sm">cancel</span>
+                        Deny
+                      </button>
+                    </div>
+                  )}
+                  {/* Status badge for reviewed */}
+                  {s.status !== 'pending' && (
+                    <div className="mt-3 pt-3 border-t border-outline-variant/10 flex items-center gap-2">
+                      <span className={`px-3 py-1 rounded-full text-xs font-bold uppercase ${
+                        s.status === 'approved' ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'
+                      }`}>{s.status}</span>
+                      {s.reviewed_at && <span className="text-on-surface-variant text-xs">on {new Date(s.reviewed_at).toLocaleDateString()}</span>}
+                    </div>
+                  )}
                 </div>
-                {/* Action buttons — only for pending submissions */}
-                {s.status === 'pending' && (
-                  <div className="flex gap-3 mt-4 pt-4 border-t border-outline-variant/10">
-                    <button
-                      onClick={() => handleReviewSubmission(s, 'approved')}
-                      className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-green-500/20 text-green-400 font-bold text-sm hover:bg-green-500/30 transition-colors"
-                    >
-                      <span className="material-symbols-outlined text-sm">check_circle</span>
-                      Approve
-                    </button>
-                    <button
-                      onClick={() => handleReviewSubmission(s, 'denied')}
-                      className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-red-500/20 text-red-400 font-bold text-sm hover:bg-red-500/30 transition-colors"
-                    >
-                      <span className="material-symbols-outlined text-sm">cancel</span>
-                      Deny
-                    </button>
-                  </div>
-                )}
-                {/* Status badge for reviewed */}
-                {s.status !== 'pending' && (
-                  <div className="mt-3 pt-3 border-t border-outline-variant/10 flex items-center gap-2">
-                    <span className={`px-3 py-1 rounded-full text-xs font-bold uppercase ${
-                      s.status === 'approved' ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'
-                    }`}>{s.status}</span>
-                    {s.reviewed_at && <span className="text-on-surface-variant text-xs">on {new Date(s.reviewed_at).toLocaleDateString()}</span>}
-                  </div>
-                )}
-              </div>
-            ))
+              );
+            })
           )}
         </div>
       )}

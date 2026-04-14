@@ -129,15 +129,18 @@ export default function CreatorProfile() {
 
       {/* Hero Banner — real banner image with gradient fallback */}
       <section className="relative h-[350px] md:h-[450px] w-full overflow-hidden">
-        {creator.bannerUrl ? (
+        {(creator.bannerUrl || creator.banner) ? (
           <img
-            src={creator.bannerUrl}
+            src={creator.bannerUrl || creator.banner}
             alt=""
             className="w-full h-full object-cover"
+            onError={e => { e.target.style.display = 'none'; e.target.nextSibling.style.display = 'block'; }}
           />
-        ) : (
-          <div className={`w-full h-full bg-gradient-to-br ${creator.bannerGradient || 'from-pink-600 via-purple-600 to-blue-600'}`} />
-        )}
+        ) : null}
+        <div
+          className={`w-full h-full bg-gradient-to-br ${creator.bannerGradient || 'from-pink-600 via-purple-600 to-blue-600'}`}
+          style={{ display: (creator.bannerUrl || creator.banner) ? 'none' : 'block' }}
+        />
         <div className="absolute inset-0 bg-gradient-to-t from-surface via-surface/50 to-surface/10"></div>
 
         {/* Overlapping Profile Identity — exact from prototype */}

@@ -152,3 +152,7 @@ export async function fetchSubmissions(status = null) {
 export async function reviewSubmission(id, status, reviewedBy) {
   return api.patch(`/api/submissions/${id}/review`, { status, reviewedBy });
 }
+
+export async function updateSubmission(id, fields) {
+  return api.patch(`/api/submissions/${id}`, fields);
+}

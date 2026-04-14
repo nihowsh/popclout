@@ -92,7 +92,7 @@ export default function SubmitCreator() {
         <h1 className="font-headline font-black text-2xl md:text-3xl tracking-tight">Submit a Creator</h1>
       </div>
       <p className="text-on-surface-variant mb-6">
-        Know someone who deserves to be on Popclout? Submit their profile and our team will review it.
+        Know someone who deserves to be on Popclout? Submit their profile and our team will review it. You can also nominate yourself!
       </p>
 
       {error && (
@@ -140,7 +140,7 @@ export default function SubmitCreator() {
             </div>
             <div>
               <label className="block text-xs font-bold uppercase text-on-surface-variant tracking-wider mb-1">Suggested Price</label>
-              <input type="number" step="0.01" value={form.base_price} onChange={e => setForm({...form, base_price: e.target.value})}
+              <input type="number" step="0.01" min="10" value={form.base_price} onChange={e => setForm({...form, base_price: e.target.value})}
                 className="w-full bg-surface-container-high border border-outline-variant/20 rounded-lg px-4 py-3 text-sm focus:border-primary focus:outline-none"
                 placeholder="10.00" />
             </div>
