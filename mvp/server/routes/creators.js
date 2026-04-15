@@ -157,7 +157,7 @@ function sanitizePlatforms(raw) {
   return Object.keys(clean).length > 0 ? clean : null;
 }
 
-router.post('/sync-platforms', requireAuth, async (req, res) => {
+router.post('/sync-platforms', requireAdmin, async (req, res) => {
   const updates = req.body;
   if (!Array.isArray(updates) || updates.length > 100) {
     return res.status(400).json({ error: 'Expected array of {id, platforms, total_followers}, max 100' });
