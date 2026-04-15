@@ -564,18 +564,25 @@ export function StoreProvider({ children }) {
           dispatch({ type: 'SYNC_DATA', updatedCreators: updated });
           setSyncStatus({ syncing: false, lastSync: Date.now(), error: null });
 
-          const platformUpdates = updated
-            .filter(c => c.platforms && Object.keys(c.platforms).length > 0)
-            .map(c => ({ id: c.id, platforms: c.platforms, total_followers: c.totalFollowers || 0 }));
-          if (platformUpdates.length > 0) {
-            const token = localStorage.getItem('pc_token');
-            const hdrs = { 'Content-Type': 'application/json' };
-            if (token) hdrs['Authorization'] = `Bearer ${token}`;
-            fetch('/api/creators/sync-platforms', {
-              method: 'POST',
-              headers: hdrs,
-              body: JSON.stringify(platformUpdates),
-            }).catch(() => {});
+          try {
+            const platformUpdates = updated
+              .filter(c => c.platforms && Object.keys(c.platforms).length > 0)
+              .map(c => ({ id: c.id, platforms: c.platforms, total_followers: c.totalFollowers || 0 }));
+            if (platformUpdates.length > 0) {
+              const token = localStorage.getItem('pc_token');
+              if (token) {
+                const syncRes = await fetch('/api/creators/sync-platforms', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                  body: JSON.stringify(platformUpdates),
+                });
+                if (!syncRes.ok) {
+                  console.warn('[Store] Platform sync failed:', syncRes.status);
+                }
+              }
+            }
+          } catch (syncErr) {
+            console.warn('[Store] Platform sync error:', syncErr.message);
           }
         }
       } catch (err) {

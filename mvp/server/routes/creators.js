@@ -134,7 +134,7 @@ router.delete('/:id', requireAdmin, async (req, res) => {
   }
 });
 
-router.post('/sync-platforms', requireAuth, async (req, res) => {
+router.post('/sync-platforms', requireAdmin, async (req, res) => {
   const updates = req.body;
   if (!Array.isArray(updates)) return res.status(400).json({ error: 'Expected array of {id, platforms, total_followers}' });
   try {
