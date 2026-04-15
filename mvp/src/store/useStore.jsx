@@ -320,6 +320,13 @@ function reducer(state, action) {
           growthRate: fresh.growthRate,
           activeEvents: fresh.activeEvents,
           _sportsData: fresh._sportsData,
+          _playerPerformance: fresh._playerPerformance,
+          _ytContentPerformance: fresh._ytContentPerformance,
+          _spotifyContentPerformance: fresh._spotifyContentPerformance,
+          _tiktokContentPerformance: fresh._tiktokContentPerformance,
+          _igContentPerformance: fresh._igContentPerformance,
+          _sportsContentPerformance: fresh._sportsContentPerformance,
+          _contentPerformance: fresh._contentPerformance,
         };
       });
       return { ...state, creators, lastSyncAt: Date.now() };

@@ -26,7 +26,7 @@ router.post('/', async (req, res) => {
     if (entries.length === 0) return res.json({ saved: 0 });
 
     const values = entries.map(([id, price], i) =>
-      `($${i * 2 + 1}, $${i * 2 + 2})`
+      `($${i * 2 + 1}, $${i * 2 + 2}, NOW())`
     ).join(', ');
     const params = entries.flatMap(([id, price]) => [id, price]);
 
