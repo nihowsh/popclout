@@ -32,7 +32,7 @@ export default function Header() {
         {/* Submit Creator CTA */}
         {user && (
           <Link
-            to="/submit"
+            to="/submit-creator"
             className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary/10 border border-primary/30 text-primary font-headline font-bold text-xs uppercase tracking-tight hover:bg-primary/20 transition-colors"
           >
             <span className="material-symbols-outlined text-sm" style={{ fontSize: '14px' }}>add_circle</span>

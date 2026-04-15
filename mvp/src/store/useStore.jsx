@@ -333,6 +333,8 @@ const StoreContext = createContext();
 export function StoreProvider({ children }) {
   const [state, dispatch] = useReducer(reducer, initialState);
   const intervalRef = useRef(null);
+  const pricesLoadedRef = useRef(false);
+  const creatorsRef = useRef(initialState.creators);
   const { user, refreshProfile } = useAuth();
 
   // ── Load creators + saved prices from DB on mount ──
@@ -362,6 +364,8 @@ export function StoreProvider({ children }) {
             console.log(`[Store] Restored ${Object.keys(prices).length} prices from DB`);
           }
         }
+        // Mark prices as loaded — save interval won't run before this
+        pricesLoadedRef.current = true;
       } catch (err) {
         console.warn('[Store] Could not load from DB, using seed data:', err.message);
       }
@@ -369,12 +373,20 @@ export function StoreProvider({ children }) {
     loadCreatorsAndPrices();
   }, []);
 
-  // ── Persist prices to DB every 30 seconds ──
+  // Keep creatorsRef current so the save interval always reads latest prices
+  useEffect(() => {
+    creatorsRef.current = state.creators;
+  }, [state.creators]);
+
+  // ── Persist prices to DB every 10 seconds ──
+  // Uses a ref so the interval is set up ONCE and never reset by re-renders.
+  // (Putting state.creators in deps caused the interval to reset every 3 s and never fire.)
   useEffect(() => {
     const savePrices = async () => {
+      if (!pricesLoadedRef.current) return; // don't save until we've loaded from DB
       try {
         const priceMap = {};
-        for (const c of state.creators) {
+        for (const c of creatorsRef.current) {
           if (c.price && isFinite(c.price) && c.price > 0) {
             priceMap[c.id] = c.price;
           }
@@ -388,9 +400,9 @@ export function StoreProvider({ children }) {
       } catch (_) {}
     };
 
-    const interval = setInterval(savePrices, 30_000);
+    const interval = setInterval(savePrices, 10_000);
     return () => clearInterval(interval);
-  }, [state.creators]);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Load portfolio & transactions from Supabase on mount ──
   useEffect(() => {
@@ -430,14 +442,39 @@ export function StoreProvider({ children }) {
     }
   }, [profile?.balance]);
 
-  // Price engine: update every 3 seconds
+  // Price engine: update every 3 seconds, but wait until DB prices are loaded first
+  // so the engine starts from restored prices, not base prices (prevents reload flash).
   useEffect(() => {
-    dispatch({ type: 'UPDATE_PRICES' });
-    intervalRef.current = setInterval(() => {
+    let started = false;
+    const start = () => {
+      if (started) return;
+      started = true;
       dispatch({ type: 'UPDATE_PRICES' });
-    }, 3000);
-    return () => clearInterval(intervalRef.current);
-  }, []);
+      intervalRef.current = setInterval(() => {
+        dispatch({ type: 'UPDATE_PRICES' });
+      }, 3000);
+    };
+
+    // Poll until pricesLoadedRef is true, then kick off the engine
+    const waitInterval = setInterval(() => {
+      if (pricesLoadedRef.current) {
+        clearInterval(waitInterval);
+        start();
+      }
+    }, 50);
+
+    // Fallback: start after 1.5s regardless (in case DB fetch is slow)
+    const fallback = setTimeout(() => {
+      clearInterval(waitInterval);
+      start();
+    }, 1500);
+
+    return () => {
+      clearInterval(waitInterval);
+      clearTimeout(fallback);
+      clearInterval(intervalRef.current);
+    };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Data sync: fetch real data from YouTube, Spotify, TheSportsDB
   const [syncStatus, setSyncStatus] = useState({ syncing: false, lastSync: null, error: null });
