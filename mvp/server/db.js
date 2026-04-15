@@ -117,11 +117,74 @@ const migrations = `
   ALTER TABLE creator_submissions ADD COLUMN IF NOT EXISTS base_price FLOAT DEFAULT 10;
 `;
 
+function extractYouTubeId(raw) {
+  if (!raw) return '';
+  let val = raw.trim();
+  if (val.startsWith('UC') && val.length >= 20) return val;
+  val = val.replace(/^https?:\/\/(www\.)?youtube\.com\//, '');
+  if (val.startsWith('channel/')) {
+    const chId = val.replace('channel/', '').split('/')[0].split('?')[0];
+    if (chId.startsWith('UC')) return chId;
+    return '';
+  }
+  if (val.startsWith('c/') || val.startsWith('user/')) return '';
+  val = val.replace(/^@/, '').split('/')[0].split('?')[0];
+  if (!val) return '';
+  return `@${val}`;
+}
+
+function extractHandle(url, domain) {
+  if (!url) return '';
+  let h = url.trim();
+  h = h.replace(new RegExp(`^https?://(www\\.)?${domain}/`), '');
+  h = h.replace(new RegExp(`^https?://(open\\.)?${domain}/artist/`), '');
+  h = h.replace(/^@/, '').split('/')[0].split('?')[0];
+  return h;
+}
+
+async function backfillApiIds() {
+  try {
+    const { rows } = await pool.query(
+      `SELECT id, social_youtube, social_instagram, social_tiktok, social_twitch, social_spotify, api_ids
+       FROM creators WHERE api_ids IS NULL OR api_ids = '{}' OR api_ids = ''`
+    );
+    let fixed = 0;
+    for (const row of rows) {
+      const apiIds = {};
+      if (row.social_youtube) {
+        const ytId = extractYouTubeId(row.social_youtube);
+        if (ytId) apiIds.youtube = ytId;
+      }
+      if (row.social_spotify) {
+        apiIds.spotify = extractHandle(row.social_spotify, 'spotify\\.com') || row.social_spotify.trim();
+      }
+      if (row.social_tiktok) {
+        apiIds.tiktok = extractHandle(row.social_tiktok, 'tiktok\\.com');
+      }
+      if (row.social_twitch) {
+        apiIds.twitch = extractHandle(row.social_twitch, 'twitch\\.tv');
+      }
+      if (row.social_instagram) {
+        apiIds.instagram = extractHandle(row.social_instagram, 'instagram\\.com');
+      }
+      if (Object.keys(apiIds).length > 0) {
+        await pool.query(`UPDATE creators SET api_ids = $1, updated_at = NOW() WHERE id = $2`, [JSON.stringify(apiIds), row.id]);
+        fixed++;
+        console.log(`[DB] Backfilled api_ids for "${row.id}":`, apiIds);
+      }
+    }
+    if (fixed > 0) console.log(`[DB] Backfilled api_ids for ${fixed} creator(s)`);
+  } catch (err) {
+    console.error('[DB] Backfill api_ids error:', err.message);
+  }
+}
+
 async function initSchema() {
   try {
     await pool.query(schema);
     await pool.query(migrations);
     console.log('[DB] PostgreSQL schema ready');
+    await backfillApiIds();
   } catch (err) {
     console.error('[DB] Schema init error:', err.message);
   }

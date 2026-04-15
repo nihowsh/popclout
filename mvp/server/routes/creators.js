@@ -3,6 +3,52 @@ import { v4 as uuid } from 'uuid';
 import db from '../db.js';
 import { requireAuth, requireAdmin } from '../middleware/auth.js';
 
+function extractYouTubeId(raw) {
+  if (!raw) return '';
+  let val = raw.trim();
+  if (val.startsWith('UC') && val.length >= 20) return val;
+  val = val.replace(/^https?:\/\/(www\.)?youtube\.com\//, '');
+  if (val.startsWith('channel/')) {
+    const chId = val.replace('channel/', '').split('/')[0].split('?')[0];
+    if (chId.startsWith('UC')) return chId;
+    return '';
+  }
+  if (val.startsWith('c/') || val.startsWith('user/')) return '';
+  val = val.replace(/^@/, '').split('/')[0].split('?')[0];
+  if (!val) return '';
+  return `@${val}`;
+}
+
+function extractHandle(url, domain) {
+  if (!url) return '';
+  let h = url.trim();
+  h = h.replace(new RegExp(`^https?://(www\\.)?${domain}/`), '');
+  h = h.replace(new RegExp(`^https?://(open\\.)?${domain}/artist/`), '');
+  h = h.replace(/^@/, '').split('/')[0].split('?')[0];
+  return h;
+}
+
+function deriveApiIds(socialFields) {
+  const apiIds = {};
+  if (socialFields.social_youtube) {
+    const ytId = extractYouTubeId(socialFields.social_youtube);
+    if (ytId) apiIds.youtube = ytId;
+  }
+  if (socialFields.social_spotify) {
+    apiIds.spotify = extractHandle(socialFields.social_spotify, 'spotify\\.com') || socialFields.social_spotify.trim();
+  }
+  if (socialFields.social_tiktok) {
+    apiIds.tiktok = extractHandle(socialFields.social_tiktok, 'tiktok\\.com');
+  }
+  if (socialFields.social_twitch) {
+    apiIds.twitch = extractHandle(socialFields.social_twitch, 'twitch\\.tv');
+  }
+  if (socialFields.social_instagram) {
+    apiIds.instagram = extractHandle(socialFields.social_instagram, 'instagram\\.com');
+  }
+  return apiIds;
+}
+
 const router = Router();
 
 router.get('/', async (req, res) => {
@@ -20,6 +66,11 @@ router.post('/', requireAdmin, async (req, res) => {
     social_spotify, platforms, total_followers, api_ids, growth_rate, verified } = req.body;
   if (!name) return res.status(400).json({ error: 'Name is required' });
   const id = req.body.id || uuid();
+
+  const derived = deriveApiIds({ social_youtube, social_instagram, social_tiktok, social_twitch, social_spotify });
+  const existingApiIds = typeof api_ids === 'object' ? api_ids : JSON.parse(api_ids || '{}');
+  const mergedApiIds = { ...derived, ...existingApiIds };
+
   try {
     await db.query(
       `INSERT INTO creators
@@ -35,7 +86,7 @@ router.post('/', requireAdmin, async (req, res) => {
         social_twitch || null, social_spotify || null,
         typeof platforms === 'object' ? JSON.stringify(platforms) : (platforms || '{}'),
         total_followers || 0,
-        typeof api_ids === 'object' ? JSON.stringify(api_ids) : (api_ids || '{}'),
+        JSON.stringify(mergedApiIds),
         growth_rate || 0.01, verified !== false ? 1 : 0, req.user.id,
       ]
     );
@@ -79,6 +130,26 @@ router.delete('/:id', requireAdmin, async (req, res) => {
     await db.query('DELETE FROM creators WHERE id = $1', [req.params.id]);
     res.json({ success: true });
   } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+router.post('/sync-platforms', requireAuth, async (req, res) => {
+  const updates = req.body;
+  if (!Array.isArray(updates)) return res.status(400).json({ error: 'Expected array of {id, platforms, total_followers}' });
+  try {
+    let count = 0;
+    for (const u of updates) {
+      if (!u.id || !u.platforms || typeof u.platforms !== 'object') continue;
+      await db.query(
+        `UPDATE creators SET platforms = $1, total_followers = $2, updated_at = NOW() WHERE id = $3`,
+        [JSON.stringify(u.platforms), parseInt(u.total_followers, 10) || 0, u.id]
+      );
+      count++;
+    }
+    res.json({ updated: count });
+  } catch (err) {
+    console.error('[Creators] Sync platforms error:', err.message);
     res.status(500).json({ error: err.message });
   }
 });

@@ -114,9 +114,8 @@ function reducer(state, action) {
         const db = dbMap.get(seedCreator.id);
         if (!db) return seedCreator;
         dbMap.delete(seedCreator.id); // mark as matched
-        return {
+        const updated = {
           ...seedCreator,
-          // Override display fields from DB (only if DB has a non-null value)
           name: db.name || seedCreator.name,
           handle: db.handle || seedCreator.handle,
           avatar: db.avatar || seedCreator.avatar,
@@ -134,6 +133,17 @@ function reducer(state, action) {
           growthRate: db.growth_rate ? parseFloat(db.growth_rate) : seedCreator.growthRate,
           verified: db.verified ?? seedCreator.verified,
         };
+        const dbApiIds = typeof db.api_ids === 'string' ? JSON.parse(db.api_ids || '{}') : (db.api_ids || {});
+        if (Object.keys(dbApiIds).length > 0) {
+          updated.apiIds = { ...seedCreator.apiIds, ...dbApiIds };
+        }
+        const dbPlatforms = typeof db.platforms === 'string' ? JSON.parse(db.platforms || '{}') : (db.platforms || {});
+        if (Object.keys(dbPlatforms).length > 0) {
+          updated.platforms = { ...seedCreator.platforms, ...dbPlatforms };
+          updated.totalFollowers = Object.values(updated.platforms).reduce((sum, p) => sum + (p?.followers || 0), 0);
+        }
+        updated.apiIds = deriveApiIds(updated);
+        return updated;
       });
 
       // Add any DB-only creators (added via admin, not in seed data)
@@ -549,10 +559,24 @@ export function StoreProvider({ children }) {
       if (!mounted) return;
       setSyncStatus((s) => ({ ...s, syncing: true }));
       try {
-        const updated = await syncAllData(state.creators);
+        const updated = await syncAllData(creatorsRef.current);
         if (mounted) {
           dispatch({ type: 'SYNC_DATA', updatedCreators: updated });
           setSyncStatus({ syncing: false, lastSync: Date.now(), error: null });
+
+          const platformUpdates = updated
+            .filter(c => c.platforms && Object.keys(c.platforms).length > 0)
+            .map(c => ({ id: c.id, platforms: c.platforms, total_followers: c.totalFollowers || 0 }));
+          if (platformUpdates.length > 0) {
+            const token = localStorage.getItem('pc_token');
+            const hdrs = { 'Content-Type': 'application/json' };
+            if (token) hdrs['Authorization'] = `Bearer ${token}`;
+            fetch('/api/creators/sync-platforms', {
+              method: 'POST',
+              headers: hdrs,
+              body: JSON.stringify(platformUpdates),
+            }).catch(() => {});
+          }
         }
       } catch (err) {
         console.warn('[Store] Data sync failed:', err);
