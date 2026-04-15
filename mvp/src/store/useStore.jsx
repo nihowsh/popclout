@@ -110,8 +110,12 @@ function reducer(state, action) {
         const rawApiIds = typeof db.api_ids === 'string' ? JSON.parse(db.api_ids || '{}') : (db.api_ids || {});
         const parsedPlatforms = typeof db.platforms === 'string' ? JSON.parse(db.platforms || '{}') : (db.platforms || {});
         const totalFollowers = Object.values(parsedPlatforms).reduce((sum, p) => sum + (p?.followers || 0), 0) || parseInt(db.total_followers, 10) || 0;
-        const dbBasePrice = db.base_price ? parseFloat(db.base_price) : 0;
-        const basePrice = dbBasePrice > 0 ? dbBasePrice : computeBasePrice(totalFollowers);
+        const dbBasePrice = parseFloat(db.base_price) || 0;
+        // Always use follower-derived price if we have meaningful data (>1000 followers).
+        // DB base_price is only trusted when followers are near-zero (new/unsync'd creator).
+        const basePrice = totalFollowers >= 1000
+          ? computeBasePrice(totalFollowers)
+          : (dbBasePrice > 0 ? dbBasePrice : 5);
         const creatorObj = {
           ...db,
           basePrice,
@@ -122,6 +126,7 @@ function reducer(state, action) {
           apiIds: rawApiIds,
           totalFollowers,
           sparkline: [basePrice],
+          priceHistoryTs: [Date.now()],
           activeEvents: [],
           growthRate: db.growth_rate != null ? parseFloat(db.growth_rate) : 0.01,
           verified: db.verified ?? true,
@@ -245,6 +250,7 @@ function reducer(state, action) {
     case 'SET_PRICES': {
       // Load last-known prices from the server to resume from where we left off
       const serverPrices = action.prices || {};
+      const now = Date.now();
       const creators = state.creators.map((c) => {
         const saved = serverPrices[c.id];
         if (!saved || !isFinite(saved) || saved <= 0) return c;
@@ -252,7 +258,8 @@ function reducer(state, action) {
           ...c,
           price: saved,
           prevPrice: saved,
-          priceHistory: [...(c.priceHistory || [c.basePrice]).slice(-59), saved],
+          priceHistory: [...(c.priceHistory || [c.basePrice]).slice(-299), saved],
+          priceHistoryTs: [...(c.priceHistoryTs || [now]).slice(-299), now],
         };
       });
       return { ...state, creators };
@@ -264,12 +271,25 @@ function reducer(state, action) {
         state.demandData,
         EVENT_TYPES
       );
+      const now = Date.now();
 
-      const creators = updatedCreators.map((c) => ({
-        ...c,
-        prevPrice: state.creators.find((sc) => sc.id === c.id)?.price || c.price,
-        priceHistory: [...(state.creators.find((sc) => sc.id === c.id)?.priceHistory || []).slice(-59), c.price],
-      }));
+      const creators = updatedCreators.map((c) => {
+        const oldCreator = state.creators.find((sc) => sc.id === c.id);
+        const oldHistory = oldCreator?.priceHistory || [];
+        const oldTs = oldCreator?.priceHistoryTs || [];
+        const newHistory = [...oldHistory.slice(-299), c.price];
+        const newTs = [...oldTs.slice(-299), now];
+        // change24h = % change from first recorded price in this session
+        const firstPrice = oldHistory.length > 0 ? oldHistory[0] : c.price;
+        const change24h = firstPrice > 0 ? ((c.price - firstPrice) / firstPrice) * 100 : 0;
+        return {
+          ...c,
+          change24h,
+          prevPrice: oldCreator?.price || c.price,
+          priceHistory: newHistory,
+          priceHistoryTs: newTs,
+        };
+      });
 
       return { ...state, creators, demandData: updatedDemandData };
     }

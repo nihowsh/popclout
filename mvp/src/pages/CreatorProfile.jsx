@@ -15,7 +15,18 @@ function CreatorImg({ src, alt, className, fallbackName }) {
   return <img src={src} alt={alt} className={className} onError={() => setErr(true)} />;
 }
 
-function PriceChart({ data, width = 600, height = 240, creator }) {
+function formatIST(ts) {
+  if (!ts) return '';
+  const d = new Date(ts);
+  return d.toLocaleString('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    month: 'short', day: 'numeric',
+    hour: '2-digit', minute: '2-digit', second: '2-digit',
+    hour12: false,
+  }) + ' IST';
+}
+
+function PriceChart({ data, timestamps, width = 600, height = 240 }) {
   const [hoverIdx, setHoverIdx] = useState(null);
   const [svgRef, setSvgRef] = useState(null);
 
@@ -29,7 +40,7 @@ function PriceChart({ data, width = 600, height = 240, creator }) {
 
   const padTop = 28;
   const padBottom = 24;
-  const padLeft = 52;
+  const padLeft = 58;
   const padRight = 12;
   const chartW = width - padLeft - padRight;
   const chartH = height - padTop - padBottom;
@@ -42,6 +53,7 @@ function PriceChart({ data, width = 600, height = 240, creator }) {
     x: padLeft + (i / (data.length - 1)) * chartW,
     y: padTop + chartH - ((v - min) / range) * chartH,
     value: v,
+    ts: timestamps?.[i] || null,
   }));
 
   const isUp = data[data.length - 1] >= data[0];
@@ -76,17 +88,20 @@ function PriceChart({ data, width = 600, height = 240, creator }) {
     ? ((data[hoverIdx] - data[hoverIdx - 1]) / data[hoverIdx - 1] * 100)
     : 0;
 
+  const tooltipW = hoverPoint?.ts ? 140 : 90;
+  const tooltipH = hoverPoint?.ts ? 48 : 32;
+
   return (
     <div className="relative">
       <div className="flex items-center justify-between mb-3 px-1">
         <div className="flex items-center gap-4">
           <div>
             <span className="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">High</span>
-            <span className="ml-1 text-xs font-headline font-bold text-tertiary-fixed">${hi.toFixed(2)}</span>
+            <span className="ml-1 text-xs font-headline font-bold text-tertiary-fixed">⚡{hi.toFixed(2)}</span>
           </div>
           <div>
             <span className="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Low</span>
-            <span className="ml-1 text-xs font-headline font-bold text-error">${lo.toFixed(2)}</span>
+            <span className="ml-1 text-xs font-headline font-bold text-error">⚡{lo.toFixed(2)}</span>
           </div>
           <div>
             <span className="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Change</span>
@@ -122,7 +137,7 @@ function PriceChart({ data, width = 600, height = 240, creator }) {
           <g key={i}>
             <line x1={padLeft} y1={g.y} x2={padLeft + chartW} y2={g.y} stroke="white" strokeOpacity="0.06" strokeDasharray={i === 0 || i === priceLevels - 1 ? 'none' : '4 4'} />
             <text x={padLeft - 6} y={g.y + 4} textAnchor="end" fill="white" fillOpacity="0.35" fontSize="10" fontFamily="monospace">
-              ${g.val.toFixed(2)}
+              ⚡{g.val.toFixed(1)}
             </text>
           </g>
         ))}
@@ -146,33 +161,30 @@ function PriceChart({ data, width = 600, height = 240, creator }) {
           className="animate-pulse"
         />
 
-        {hoverPoint && (
-          <g>
-            <line x1={hoverPoint.x} y1={padTop} x2={hoverPoint.x} y2={padTop + chartH} stroke="white" strokeOpacity="0.2" strokeDasharray="3 3" />
-            <line x1={padLeft} y1={hoverPoint.y} x2={padLeft + chartW} y2={hoverPoint.y} stroke={color} strokeOpacity="0.3" strokeDasharray="3 3" />
-            <circle cx={hoverPoint.x} cy={hoverPoint.y} r="6" fill="black" stroke={color} strokeWidth="2" />
-            <rect
-              x={Math.min(hoverPoint.x - 45, padLeft + chartW - 95)}
-              y={Math.max(hoverPoint.y - 40, padTop)}
-              width="90" height="32" rx="6"
-              fill="#1a1a2e" stroke={color} strokeOpacity="0.5" strokeWidth="1"
-            />
-            <text
-              x={Math.min(hoverPoint.x, padLeft + chartW - 50)}
-              y={Math.max(hoverPoint.y - 20, padTop + 16)}
-              textAnchor="middle" fill="white" fontSize="12" fontWeight="bold" fontFamily="monospace"
-            >
-              ${hoverPoint.value.toFixed(2)}
-            </text>
-            <text
-              x={Math.min(hoverPoint.x, padLeft + chartW - 50)}
-              y={Math.max(hoverPoint.y - 10, padTop + 26)}
-              textAnchor="middle" fill={hoverChange >= 0 ? '#c5fe00' : '#ff6e84'} fontSize="9" fontWeight="bold"
-            >
-              {hoverChange >= 0 ? '+' : ''}{hoverChange.toFixed(2)}%
-            </text>
-          </g>
-        )}
+        {hoverPoint && (() => {
+          const tx = Math.min(Math.max(hoverPoint.x - tooltipW / 2, padLeft), padLeft + chartW - tooltipW);
+          const ty = Math.max(hoverPoint.y - tooltipH - 10, padTop);
+          return (
+            <g>
+              <line x1={hoverPoint.x} y1={padTop} x2={hoverPoint.x} y2={padTop + chartH} stroke="white" strokeOpacity="0.2" strokeDasharray="3 3" />
+              <line x1={padLeft} y1={hoverPoint.y} x2={padLeft + chartW} y2={hoverPoint.y} stroke={color} strokeOpacity="0.3" strokeDasharray="3 3" />
+              <circle cx={hoverPoint.x} cy={hoverPoint.y} r="6" fill="black" stroke={color} strokeWidth="2" />
+              <rect x={tx} y={ty} width={tooltipW} height={tooltipH} rx="6"
+                fill="#1a1a2e" stroke={color} strokeOpacity="0.5" strokeWidth="1" />
+              <text x={tx + tooltipW / 2} y={ty + 15} textAnchor="middle" fill="white" fontSize="12" fontWeight="bold" fontFamily="monospace">
+                ⚡{hoverPoint.value.toFixed(2)}
+              </text>
+              <text x={tx + tooltipW / 2} y={ty + 26} textAnchor="middle" fill={hoverChange >= 0 ? '#c5fe00' : '#ff6e84'} fontSize="9" fontWeight="bold">
+                {hoverChange >= 0 ? '+' : ''}{hoverChange.toFixed(2)}%
+              </text>
+              {hoverPoint.ts && (
+                <text x={tx + tooltipW / 2} y={ty + 42} textAnchor="middle" fill="white" fillOpacity="0.5" fontSize="8" fontFamily="monospace">
+                  {formatIST(hoverPoint.ts)}
+                </text>
+              )}
+            </g>
+          );
+        })()}
       </svg>
     </div>
   );
@@ -184,7 +196,7 @@ export default function CreatorProfile() {
   const [tab, setTab] = useState('buy');
   const [amount, setAmount] = useState('');
   const [showSuccess, setShowSuccess] = useState(false);
-  const [chartRange, setChartRange] = useState('1H');
+  const [chartRange, setChartRange] = useState('15M');
 
   const creator = creators.find((c) => c.id === id);
   const holding = portfolio.find((p) => p.creatorId === id);
@@ -541,7 +553,7 @@ export default function CreatorProfile() {
           <div className="bg-surface-container-low rounded-lg p-8 relative overflow-hidden group">
             <div className="flex justify-between items-center mb-8 relative z-10">
               <div className="flex gap-4">
-                {['1H', '1D', '1W'].map((range) => (
+                {['15M', '1H', 'All'].map((range) => (
                   <button
                     key={range}
                     onClick={() => setChartRange(range)}
@@ -557,12 +569,21 @@ export default function CreatorProfile() {
               </div>
               <span className="text-on-surface-variant text-xs font-bold uppercase tracking-tighter">Live Market Data</span>
             </div>
-            <PriceChart data={(() => {
-              const fullData = creator.priceHistory || creator.sparkline || [];
-              if (chartRange === '1H') return fullData.slice(-1200);
-              if (chartRange === '1D') return fullData;
-              return fullData;
-            })()} creator={creator} />
+            <PriceChart
+              data={(() => {
+                const fullData = creator.priceHistory || creator.sparkline || [];
+                // Each tick = 3s. 15M=300 ticks, 1H=1200 ticks, All=everything
+                if (chartRange === '15M') return fullData.slice(-300);
+                if (chartRange === '1H') return fullData.slice(-1200);
+                return fullData;
+              })()}
+              timestamps={(() => {
+                const fullTs = creator.priceHistoryTs || [];
+                if (chartRange === '15M') return fullTs.slice(-300);
+                if (chartRange === '1H') return fullTs.slice(-1200);
+                return fullTs;
+              })()}
+            />
           </div>
 
           {/* Creator Stats Bento — exact from prototype */}
