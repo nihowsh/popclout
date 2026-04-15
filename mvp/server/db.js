@@ -179,11 +179,139 @@ async function backfillApiIds() {
   }
 }
 
+const DEFAULT_CREATORS = [
+  {
+    id: 'mrbeast',
+    name: 'MrBeast',
+    handle: 'mrbeast',
+    asset_type: 'creator',
+    category: 'Entertainment',
+    description: 'Philanthropist & content king. Extreme challenges, massive giveaways.',
+    base_price: 0,
+    avatar: 'https://unavatar.io/youtube/@MrBeast',
+    banner: 'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=1400&h=400&fit=crop&q=80',
+    banner_gradient: 'from-blue-600 via-cyan-500 to-green-400',
+    social_youtube: 'https://youtube.com/@MrBeast',
+    social_instagram: 'https://instagram.com/mrbeast',
+    social_tiktok: 'https://tiktok.com/@mrbeast',
+    social_twitch: null,
+    social_spotify: null,
+    total_followers: 602479761,
+    api_ids: '{"youtube":"@MrBeast","tiktok":"mrbeast","instagram":"mrbeast"}',
+    growth_rate: 0.025,
+  },
+  {
+    id: 'carryminati',
+    name: 'CarryMinati',
+    handle: 'carryminati',
+    asset_type: 'creator',
+    category: 'Comedy/Roast',
+    description: "India's roast king Ajey Nagar. Sharp commentary on internet culture.",
+    base_price: 0,
+    avatar: 'https://unavatar.io/youtube/@CarryMinati',
+    banner: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=1400&h=400&fit=crop&q=80',
+    banner_gradient: 'from-red-600 via-orange-500 to-yellow-400',
+    social_youtube: 'https://youtube.com/@CarryMinati',
+    social_instagram: 'https://instagram.com/carryyminati',
+    social_tiktok: 'https://tiktok.com/@carryminati',
+    social_twitch: null,
+    social_spotify: null,
+    total_followers: 46788767,
+    api_ids: '{"youtube":"@CarryMinati","tiktok":"carryminati","instagram":"carryyminati"}',
+    growth_rate: 0.018,
+  },
+  {
+    id: 'billie-eilish',
+    name: 'Billie Eilish',
+    handle: 'billie-eilish',
+    asset_type: 'creator',
+    category: 'Music',
+    description: 'Grammy-winning artist. Genre-defying music. Most streamed on Spotify.',
+    base_price: 0,
+    avatar: 'https://unavatar.io/instagram/billieeilish',
+    banner: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=1400&h=400&fit=crop&q=80',
+    banner_gradient: 'from-green-700 via-emerald-500 to-lime-400',
+    social_youtube: 'https://youtube.com/@BillieEilish',
+    social_instagram: 'https://instagram.com/billieeilish',
+    social_tiktok: 'https://tiktok.com/@billieeilish',
+    social_twitch: null,
+    social_spotify: '6qqNVTkY8uBg9cP3Jd7DAH',
+    total_followers: 132455188,
+    api_ids: '{"youtube":"@BillieEilish","spotify":"6qqNVTkY8uBg9cP3Jd7DAH","tiktok":"billieeilish","instagram":"billieeilish"}',
+    growth_rate: 0.012,
+  },
+  {
+    id: 'virat-kohli',
+    name: 'Virat Kohli',
+    handle: 'virat-kohli',
+    asset_type: 'athlete',
+    category: 'Cricket',
+    description: 'King Kohli. Most followed cricketer ever. 80+ international centuries.',
+    base_price: 0,
+    avatar: 'https://unavatar.io/instagram/virat.kohli',
+    banner: 'https://images.unsplash.com/photo-1540747913346-19212a4b77fb?w=1400&h=400&fit=crop&q=80',
+    banner_gradient: 'from-blue-800 via-blue-600 to-sky-400',
+    social_youtube: null,
+    social_instagram: 'https://instagram.com/virat.kohli',
+    social_tiktok: null,
+    social_twitch: null,
+    social_spotify: null,
+    total_followers: 271000000,
+    api_ids: '{"instagram":"virat.kohli"}',
+    growth_rate: 0.006,
+  },
+  {
+    id: 'krsna',
+    name: 'Krsna',
+    handle: 'krsna',
+    asset_type: 'creator',
+    category: 'Hip-Hop',
+    description: "India's #1 hip-hop artist. Raw bars, sharp lyricism.",
+    base_price: 0,
+    avatar: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQOju-giYleLmdlLeuYset_kym-HfqlXuEXzDU5FZSCnfL_BDpQDSW_JrtDq4FAQyKZkgMLo1vqLzSoReoCf34PXbaZcgk1fISFhjU4Vg0&s=10',
+    banner: null,
+    banner_gradient: null,
+    social_youtube: 'https://www.youtube.com/@KRSNAOfficial',
+    social_instagram: 'https://www.instagram.com/realkrsna/',
+    social_tiktok: null,
+    social_twitch: null,
+    social_spotify: 'https://open.spotify.com/artist/5C1S9XwxMuuCciutwMhp5t',
+    total_followers: 2040000,
+    api_ids: '{"youtube":"@KRSNAOfficial","spotify":"5C1S9XwxMuuCciutwMhp5t","instagram":"realkrsna"}',
+    growth_rate: 0.01,
+  },
+];
+
+async function seedCreators() {
+  try {
+    const { rows } = await pool.query('SELECT COUNT(*) as count FROM creators');
+    if (parseInt(rows[0].count, 10) > 0) return;
+    console.log('[DB] Seeding default creators...');
+    for (const c of DEFAULT_CREATORS) {
+      await pool.query(
+        `INSERT INTO creators (id, name, handle, asset_type, category, description, base_price, avatar, banner, banner_gradient,
+           social_youtube, social_instagram, social_tiktok, social_twitch, social_spotify,
+           total_followers, api_ids, growth_rate, verified)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,1)
+         ON CONFLICT (id) DO NOTHING`,
+        [c.id, c.name, c.handle, c.asset_type, c.category, c.description, c.base_price,
+         c.avatar, c.banner, c.banner_gradient, c.social_youtube, c.social_instagram,
+         c.social_tiktok, c.social_twitch, c.social_spotify, c.total_followers,
+         c.api_ids, c.growth_rate]
+      );
+    }
+    console.log(`[DB] Seeded ${DEFAULT_CREATORS.length} default creators`);
+  } catch (err) {
+    console.error('[DB] Seed creators error:', err.message);
+  }
+}
+
 async function initSchema() {
   try {
     await pool.query(schema);
     await pool.query(migrations);
     console.log('[DB] PostgreSQL schema ready');
+    await seedCreators();
     await backfillApiIds();
   } catch (err) {
     console.error('[DB] Schema init error:', err.message);
