@@ -18,7 +18,7 @@ export default function Explore() {
     if (search) {
       const q = search.toLowerCase();
       list = list.filter(
-        (c) => c.name.toLowerCase().includes(q) || c.handle.toLowerCase().includes(q) || c.category.toLowerCase().includes(q)
+        (c) => (c.name || '').toLowerCase().includes(q) || (c.handle || '').toLowerCase().includes(q) || (c.category || '').toLowerCase().includes(q)
       );
     }
 

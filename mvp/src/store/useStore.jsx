@@ -1,5 +1,5 @@
 import { createContext, useContext, useReducer, useCallback, useRef, useEffect, useState } from 'react';
-import { CREATORS, EVENT_TYPES, ASSET_TYPES } from '../data/creators';
+import { CREATORS, EVENT_TYPES, ASSET_TYPES, computeBasePrice } from '../data/creators';
 import { updateCreatorPrices, getBuyPrice, getSellPrice, SPREAD, getDemandPressure, applyAMMTrade, resetEngineState } from '../utils/priceEngine';
 import { syncAllData } from '../services/dataSync';
 import { executeTrade, fetchPortfolio, fetchTransactions } from '../services/database';
@@ -105,66 +105,30 @@ function reducer(state, action) {
     }
 
     case 'LOAD_CREATORS_FROM_DB': {
-      // Merge DB creators over seed creators: DB fields win where present
       const dbCreators = action.creators || [];
-      const dbMap = new Map(dbCreators.map(c => [c.id, c]));
-
-      // Update existing seed creators with DB overrides
-      let merged = state.creators.map(seedCreator => {
-        const db = dbMap.get(seedCreator.id);
-        if (!db) return seedCreator;
-        dbMap.delete(seedCreator.id); // mark as matched
-        const updated = {
-          ...seedCreator,
-          name: db.name || seedCreator.name,
-          handle: db.handle || seedCreator.handle,
-          avatar: db.avatar || seedCreator.avatar,
-          description: db.description || seedCreator.description,
-          category: db.category || seedCreator.category,
-          assetType: db.asset_type || seedCreator.assetType,
-          bannerUrl: db.banner || seedCreator.bannerUrl,
-          bannerGradient: db.banner_gradient || seedCreator.bannerGradient,
-          social_youtube: db.social_youtube ?? seedCreator.social_youtube,
-          social_instagram: db.social_instagram ?? seedCreator.social_instagram,
-          social_tiktok: db.social_tiktok ?? seedCreator.social_tiktok,
-          social_twitch: db.social_twitch ?? seedCreator.social_twitch,
-          social_spotify: db.social_spotify ?? seedCreator.social_spotify,
-          basePrice: db.base_price ? parseFloat(db.base_price) : seedCreator.basePrice,
-          growthRate: db.growth_rate ? parseFloat(db.growth_rate) : seedCreator.growthRate,
-          verified: db.verified ?? seedCreator.verified,
-        };
-        const dbApiIds = typeof db.api_ids === 'string' ? JSON.parse(db.api_ids || '{}') : (db.api_ids || {});
-        if (Object.keys(dbApiIds).length > 0) {
-          updated.apiIds = { ...seedCreator.apiIds, ...dbApiIds };
-        }
-        const dbPlatforms = typeof db.platforms === 'string' ? JSON.parse(db.platforms || '{}') : (db.platforms || {});
-        if (Object.keys(dbPlatforms).length > 0) {
-          updated.platforms = { ...seedCreator.platforms, ...dbPlatforms };
-          updated.totalFollowers = Object.values(updated.platforms).reduce((sum, p) => sum + (p?.followers || 0), 0);
-        }
-        updated.apiIds = deriveApiIds(updated);
-        return updated;
-      });
-
-      for (const [, db] of dbMap) {
+      const merged = dbCreators.map(db => {
         const rawApiIds = typeof db.api_ids === 'string' ? JSON.parse(db.api_ids || '{}') : (db.api_ids || {});
         const parsedPlatforms = typeof db.platforms === 'string' ? JSON.parse(db.platforms || '{}') : (db.platforms || {});
+        const totalFollowers = Object.values(parsedPlatforms).reduce((sum, p) => sum + (p?.followers || 0), 0) || parseInt(db.total_followers, 10) || 0;
+        const dbBasePrice = db.base_price ? parseFloat(db.base_price) : 0;
+        const basePrice = dbBasePrice > 0 ? dbBasePrice : computeBasePrice(totalFollowers);
         const creatorObj = {
           ...db,
-          basePrice: db.base_price ? parseFloat(db.base_price) : 10,
+          basePrice,
           assetType: db.asset_type || 'creator',
           bannerUrl: db.banner || null,
+          bannerGradient: db.banner_gradient || null,
           platforms: parsedPlatforms,
           apiIds: rawApiIds,
-          totalFollowers: Object.values(parsedPlatforms).reduce((sum, p) => sum + (p?.followers || 0), 0) || parseInt(db.total_followers, 10) || 0,
-          sparkline: [db.base_price ? parseFloat(db.base_price) : 10],
+          totalFollowers,
+          sparkline: [basePrice],
           activeEvents: [],
-          growthRate: db.growth_rate ? parseFloat(db.growth_rate) : 0.01,
+          growthRate: db.growth_rate != null ? parseFloat(db.growth_rate) : 0.01,
           verified: db.verified ?? true,
         };
         creatorObj.apiIds = deriveApiIds(creatorObj);
-        merged.push(initCreator(creatorObj));
-      }
+        return initCreator(creatorObj);
+      });
 
       return { ...state, creators: merged };
     }

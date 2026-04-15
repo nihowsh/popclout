@@ -69,7 +69,7 @@ mvp/
       submissions.js     ← Creator submission queue
       admin.js           ← User management, role assignment
   src/
-    data/creators.js     ← 15 creators with avatar + bannerUrl + basePrice
+    data/creators.js     ← Empty CREATORS array + computeBasePrice(totalFollowers) formula
     utils/priceEngine.js ← AMM + attention score + all pricing logic
     store/useStore.jsx   ← Global state, buy/sell via AMM pool
     services/
@@ -102,6 +102,15 @@ Owner account: `xakky.plays@gmail.com` → automatically gets `owner` role on si
 - **TikTok**: Free tikwm.com API (no key needed). Returns followers, likes, video data.
 - **Instagram**: No free public API — returns null by design.
 - **Sports**: TheSportsDB (free, key='3') for team data; balldontlie.io for NBA player stats.
+
+## Creator Architecture — DB-Only
+All creators come exclusively from the PostgreSQL `creators` table. No hardcoded seed data.
+- `CREATORS` array in `data/creators.js` is empty — only exports `computeBasePrice(totalFollowers)` and constants
+- Store dispatches `LOAD_CREATORS_FROM_DB` on app load → maps DB rows to creator objects with computed prices
+- Landing page fetches `/api/creators` directly (no store dependency for public page)
+- `computeBasePrice` formula: `min(50, max(5, log10(followers) * 7 - 16))` — log scale from follower count
+- 5 seeded creators: MrBeast, CarryMinati, Billie Eilish, Virat Kohli, Krsna
+- New creators added via admin panel or `/api/creators` POST endpoint
 
 ## Key Behaviors
 - **Price persistence**: prices saved to `creator_prices` every 10s; loaded on startup before engine starts (prevents base-price flash)

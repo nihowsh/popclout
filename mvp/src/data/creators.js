@@ -79,110 +79,13 @@ export const EVENT_TYPES = {
 
 // ── CREATORS + ACTORS + ATHLETES ─────────────────────────────────────────────
 
-export const CREATORS = [
-  // ═══════════════════════════════════════════════════════════════════════════
-  // CREATORS (content-driven)
-  // ═══════════════════════════════════════════════════════════════════════════
-  {
-    id: 'mrbeast',
-    name: 'MrBeast',
-    handle: '@MrBeast',
-    assetType: 'creator',
-    avatar: 'https://unavatar.io/youtube/@MrBeast',
-    bannerUrl: 'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=1400&h=400&fit=crop&q=80',
-    bannerGradient: 'from-blue-600 via-cyan-500 to-green-400',
-    category: 'Entertainment',
-    apiIds: { youtube: 'UCX6OQ3DkcsbYNE6H8uQQuVA', tiktok: 'mrbeast', instagram: 'mrbeast' },
-    platforms: {
-      youtube: { followers: 345_000_000, engagement: 4.2 },
-      instagram: { followers: 48_000_000, engagement: 3.1 },
-    },
-    totalFollowers: 393_000_000,
-    basePrice: 48.00,
-    growthRate: 0.025,
-    description: 'Philanthropist & content king. Extreme challenges, massive giveaways.',
-    sparkline: [40, 41, 42, 42, 43, 44, 44, 45, 46, 46, 47, 47, 48],
-    verified: true,
-    activeEvents: [],
-  },
-  {
-    id: 'carryminati',
-    name: 'CarryMinati',
-    handle: '@CarryMinati',
-    assetType: 'creator',
-    avatar: 'https://unavatar.io/youtube/@CarryMinati',
-    bannerUrl: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=1400&h=400&fit=crop&q=80',
-    bannerGradient: 'from-red-600 via-orange-500 to-yellow-400',
-    category: 'Comedy/Roast',
-    apiIds: { youtube: 'UCj22tfcQrWG7EMEKS0qLeEg', instagram: 'carryyminati', tiktok: 'carryminati' },
-    platforms: {
-      youtube: { followers: 42_000_000, engagement: 5.8 },
-      instagram: { followers: 36_000_000, engagement: 4.5 },
-    },
-    totalFollowers: 78_000_000,
-    basePrice: 32.00,
-    growthRate: 0.018,
-    description: 'Indias roast king Ajey Nagar. Sharp commentary on internet culture.',
-    sparkline: [26, 27, 27, 28, 28, 29, 29, 30, 30, 31, 31, 31, 32],
-    verified: true,
-    activeEvents: [],
-  },
+export const CREATORS = [];
 
-  // ═══════════════════════════════════════════════════════════════════════════
-  // MUSIC (content-driven)
-  // ═══════════════════════════════════════════════════════════════════════════
-  {
-    id: 'billie-eilish',
-    name: 'Billie Eilish',
-    handle: '@BillieEilish',
-    assetType: 'creator',
-    avatar: 'https://unavatar.io/instagram/billieeilish',
-    bannerUrl: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=1400&h=400&fit=crop&q=80',
-    bannerGradient: 'from-green-700 via-emerald-500 to-lime-400',
-    category: 'Music',
-    apiIds: { youtube: 'UCiGm_E4ZwYSHV3bcW1pnSeQ', spotify: 'Billie Eilish', tiktok: 'billieeilish', instagram: 'billieeilish' },
-    platforms: {
-      youtube: { followers: 50_000_000, engagement: 3.5 },
-      instagram: { followers: 113_000_000, engagement: 2.9 },
-      spotify: { followers: 95_000_000, engagement: 7.2 },
-    },
-    totalFollowers: 258_000_000,
-    basePrice: 45.00,
-    growthRate: 0.012,
-    description: 'Grammy-winning artist. Genre-defying music. Most streamed on Spotify.',
-    sparkline: [38, 39, 39, 40, 40, 41, 41, 42, 42, 43, 43, 44, 45],
-    verified: true,
-    activeEvents: [],
-  },
-
-  // ═══════════════════════════════════════════════════════════════════════════
-  // ATHLETES (performance-driven)
-  // ═══════════════════════════════════════════════════════════════════════════
-  {
-    id: 'virat-kohli',
-    name: 'Virat Kohli',
-    handle: '@imVkohli',
-    assetType: 'athlete',
-    avatar: 'https://unavatar.io/instagram/virat.kohli',
-    bannerUrl: 'https://images.unsplash.com/photo-1540747913346-19212a4b77fb?w=1400&h=400&fit=crop&q=80',
-    bannerGradient: 'from-blue-800 via-blue-600 to-sky-400',
-    category: 'Cricket',
-    apiIds: { sportsDb: { playerId: '34170942', teamId: '135796', sport: 'cricket' }, espnCricId: 253802, instagram: 'virat.kohli' },
-    platforms: {
-      instagram: { followers: 270_000_000, engagement: 2.1 },
-      youtube: { followers: 1_000_000, engagement: 6.0 },
-    },
-    totalFollowers: 271_000_000,
-    basePrice: 46.00,
-    growthRate: 0.006,
-    description: 'King Kohli. Most followed cricketer ever. 80+ international centuries.',
-    sparkline: [40, 41, 42, 44, 46, 45, 43, 44, 46, 46, 46, 46, 46],
-    verified: true,
-    activeEvents: [
-      { eventType: 'tournament_start', name: 'IPL 2026', ticksRemaining: 70, impactMultiplier: 0.8 },
-    ],
-  },
-];
+export function computeBasePrice(totalFollowers) {
+  if (!totalFollowers || totalFollowers <= 0) return 5;
+  const logF = Math.log10(Math.max(totalFollowers, 1000));
+  return Math.round(Math.min(50, Math.max(5, logF * 7 - 16)) * 100) / 100;
+}
 
 export const CATEGORIES = [
   'All',

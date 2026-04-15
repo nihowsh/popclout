@@ -1,15 +1,42 @@
 import { Link } from 'react-router-dom';
-import { CREATORS } from '../data/creators';
+import { useState, useEffect } from 'react';
+import { computeBasePrice } from '../data/creators';
 import CoinIcon, { Coin } from '../components/CoinIcon';
 
 export default function Landing() {
-  // Use real creator data for the landing page
-  const topCreators = CREATORS.slice(0, 5);
-  const trending = CREATORS.slice(0, 3);
-  const rising = [...CREATORS].filter(c => c.growthRate > 0).sort((a, b) => b.growthRate - a.growthRate).slice(0, 2);
-  const cooling = [...CREATORS].filter(c => c.growthRate < 0).sort((a, b) => a.growthRate - b.growthRate).slice(0, 3);
+  const [creators, setCreators] = useState([]);
+
+  useEffect(() => {
+    Promise.all([fetch('/api/creators'), fetch('/api/prices')])
+      .then(async ([creatorsRes, pricesRes]) => {
+        const dbCreators = creatorsRes.ok ? await creatorsRes.json() : [];
+        const prices = pricesRes.ok ? await pricesRes.json() : {};
+        const mapped = dbCreators.map(db => {
+          const totalFollowers = parseInt(db.total_followers, 10) || 0;
+          const bp = db.base_price ? parseFloat(db.base_price) : computeBasePrice(totalFollowers);
+          return {
+            id: db.id,
+            name: db.name,
+            handle: db.handle ? `@${db.handle.replace(/^@/, '')}` : `@${db.name}`,
+            avatar: db.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(db.name)}&background=6c63ff&color=fff&size=128`,
+            basePrice: prices[db.id] || bp,
+            growthRate: db.growth_rate != null ? parseFloat(db.growth_rate) : 0.01,
+            totalFollowers,
+            category: db.category || 'Creator',
+          };
+        });
+        setCreators(mapped);
+      })
+      .catch(() => {});
+  }, []);
+
+  const topCreators = creators.slice(0, 5);
+  const trending = creators.slice(0, 3);
+  const rising = [...creators].filter(c => c.growthRate > 0).sort((a, b) => b.growthRate - a.growthRate).slice(0, 2);
+  const cooling = [...creators].filter(c => c.growthRate < 0).sort((a, b) => a.growthRate - b.growthRate).slice(0, 3);
 
   const formatFollowers = (n) => n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1)}M` : `${(n / 1000).toFixed(0)}K`;
+  const avgPrice = creators.length > 0 ? creators.reduce((s, c) => s + c.basePrice, 0) / creators.length : 0;
 
   return (
     <div className="relative min-h-screen bg-surface text-on-surface">
@@ -85,7 +112,7 @@ export default function Landing() {
             </div>
             <div className="absolute -bottom-8 left-8 bg-surface-container-high/90 backdrop-blur-md rounded-2xl p-5 border border-primary/20 shadow-xl rotate-[-4deg]">
               <p className="text-tertiary-fixed font-headline font-black text-lg">$CLOUT</p>
-              <p className="font-headline font-bold text-2xl text-primary"><Coin value={(CREATORS.reduce((s, c) => s + c.basePrice, 0) / CREATORS.length)} size={20} decimals={2} /></p>
+              <p className="font-headline font-bold text-2xl text-primary"><Coin value={avgPrice} size={20} decimals={2} /></p>
             </div>
           </div>
         </div>
@@ -127,7 +154,7 @@ export default function Landing() {
                   <p className="text-on-surface-variant text-sm mb-6">{c.category} • {formatFollowers(c.totalFollowers)} Reach</p>
                   {/* Bar chart from sparkline */}
                   <div className="flex items-end gap-1 h-12">
-                    {c.sparkline.slice(-7).map((v, j, arr) => {
+                    {(c.sparkline || [c.basePrice, c.basePrice * 0.98, c.basePrice * 1.02, c.basePrice * 0.99, c.basePrice * 1.01, c.basePrice * 1.03, c.basePrice]).slice(-7).map((v, j, arr) => {
                       const max = Math.max(...arr);
                       return (
                         <div
