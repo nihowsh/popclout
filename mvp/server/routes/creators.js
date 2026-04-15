@@ -134,16 +134,44 @@ router.delete('/:id', requireAdmin, async (req, res) => {
   }
 });
 
-router.post('/sync-platforms', requireAdmin, async (req, res) => {
+const ALLOWED_PLATFORM_KEYS = new Set(['youtube','spotify','tiktok','twitch','instagram']);
+const ALLOWED_STAT_KEYS = new Set([
+  'followers','engagement','totalViews','avgViews','likes','videoCount',
+  'posts','verified','popularity','viewCount','isLive','viewerCount','gameName',
+  'videos','viralCount','bestVideo','contentVelocity','topTracks','bestTrack',
+  'latestRelease','isNewRelease','trendingTrackCount','recentPosts','avgLikes',
+]);
+
+function sanitizePlatforms(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const clean = {};
+  for (const [platform, data] of Object.entries(raw)) {
+    if (!ALLOWED_PLATFORM_KEYS.has(platform)) continue;
+    if (!data || typeof data !== 'object') continue;
+    const entry = {};
+    for (const [key, val] of Object.entries(data)) {
+      if (ALLOWED_STAT_KEYS.has(key)) entry[key] = val;
+    }
+    clean[platform] = entry;
+  }
+  return Object.keys(clean).length > 0 ? clean : null;
+}
+
+router.post('/sync-platforms', requireAuth, async (req, res) => {
   const updates = req.body;
-  if (!Array.isArray(updates)) return res.status(400).json({ error: 'Expected array of {id, platforms, total_followers}' });
+  if (!Array.isArray(updates) || updates.length > 100) {
+    return res.status(400).json({ error: 'Expected array of {id, platforms, total_followers}, max 100' });
+  }
   try {
     let count = 0;
     for (const u of updates) {
-      if (!u.id || !u.platforms || typeof u.platforms !== 'object') continue;
+      if (!u.id || typeof u.id !== 'string' || u.id.length > 100) continue;
+      const platforms = sanitizePlatforms(u.platforms);
+      if (!platforms) continue;
+      const followers = Math.max(0, Math.min(parseInt(u.total_followers, 10) || 0, 2_000_000_000));
       await db.query(
         `UPDATE creators SET platforms = $1, total_followers = $2, updated_at = NOW() WHERE id = $3`,
-        [JSON.stringify(u.platforms), parseInt(u.total_followers, 10) || 0, u.id]
+        [JSON.stringify(platforms), followers, u.id]
       );
       count++;
     }
