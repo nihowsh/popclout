@@ -197,29 +197,77 @@ export async function fetchChannelEngagement(channelId) {
 }
 
 /**
+ * Fetch a single channel's stats by @handle (e.g., "@KrsnaOfficial").
+ * Returns { subscribers, totalViews, videoCount, title, resolvedChannelId }
+ */
+export async function fetchChannelByHandle(handle) {
+  if (!API_KEY || !handle) return null;
+  const cleanHandle = handle.replace(/^@/, '');
+  const cacheKey = `handle_${cleanHandle}`;
+  if (isFresh(cache.channels[cacheKey])) return cache.channels[cacheKey].data;
+
+  try {
+    const url = `${BASE}/channels?part=statistics,snippet&forHandle=${encodeURIComponent(cleanHandle)}&key=${API_KEY}`;
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    const data = await res.json();
+    const item = data.items?.[0];
+    if (!item) return null;
+
+    const entry = {
+      subscribers: parseInt(item.statistics.subscriberCount, 10) || 0,
+      totalViews: parseInt(item.statistics.viewCount, 10) || 0,
+      videoCount: parseInt(item.statistics.videoCount, 10) || 0,
+      title: item.snippet.title,
+      resolvedChannelId: item.id,
+    };
+    cache.channels[cacheKey] = { data: entry, ts: Date.now() };
+    cache.channels[item.id] = { data: entry, ts: Date.now() };
+    return entry;
+  } catch (err) {
+    console.warn('[YouTube] Handle fetch failed:', err.message);
+    return null;
+  }
+}
+
+/**
  * Batch fetch all YouTube data for an array of creators.
- * Each creator must have apiIds.youtube = channelId.
+ * Supports both channel IDs (UCxxx) and @handles.
  * Returns Map<creatorId, { subscribers, totalViews, engagement, videos, contentPerformance, ... }>
  */
 export async function fetchAllYouTubeData(creators) {
   const ytCreators = creators.filter((c) => c.apiIds?.youtube);
   if (!ytCreators.length) return new Map();
 
-  const channelIds = ytCreators.map((c) => c.apiIds.youtube);
+  const idCreators = ytCreators.filter((c) => c.apiIds.youtube.startsWith('UC'));
+  const handleCreators = ytCreators.filter((c) => !c.apiIds.youtube.startsWith('UC'));
+
+  const channelIds = idCreators.map((c) => c.apiIds.youtube);
   const channelStats = await fetchChannelStats(channelIds);
 
-  // Fetch engagement for each channel
+  const handleToChannelId = {};
+  for (const c of handleCreators) {
+    const handleData = await fetchChannelByHandle(c.apiIds.youtube);
+    if (handleData) {
+      channelStats[c.apiIds.youtube] = handleData;
+      handleToChannelId[c.apiIds.youtube] = handleData.resolvedChannelId;
+    }
+  }
+
   const engagementData = {};
   for (const c of ytCreators) {
-    const chId = c.apiIds.youtube;
-    engagementData[chId] = await fetchChannelEngagement(chId);
+    const chId = handleToChannelId[c.apiIds.youtube] || c.apiIds.youtube;
+    if (chId.startsWith('UC') || handleToChannelId[c.apiIds.youtube]) {
+      const resolvedId = handleToChannelId[c.apiIds.youtube] || chId;
+      engagementData[c.apiIds.youtube] = await fetchChannelEngagement(resolvedId);
+    }
   }
 
   const result = new Map();
   for (const c of ytCreators) {
-    const chId = c.apiIds.youtube;
-    const stats = channelStats[chId];
-    const eng = engagementData[chId];
+    const key = c.apiIds.youtube;
+    const stats = channelStats[key];
+    const eng = engagementData[key];
     if (stats) {
       result.set(c.id, {
         subscribers: stats.subscribers,
@@ -227,7 +275,6 @@ export async function fetchAllYouTubeData(creators) {
         videoCount: stats.videoCount,
         engagement: eng?.engagementRate || null,
         avgViews: eng?.avgViews || null,
-        // NEW per-content data
         videos: eng?.videos || [],
         viralCount: eng?.viralCount || 0,
         bestVideo: eng?.bestVideo || null,

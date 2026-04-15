@@ -31,7 +31,7 @@ The core pricing system uses a constant-product AMM per creator:
 - **SELL**: spend shares → receive currency → pool price goes down
 - `AMM_FEE = 0.3%` per swap (like Uniswap v2)
 - Pool depth scales with `followers^2.2` so mega-creators need huge trades to move
-- Pool slowly reverts `1.2%/tick` toward the attention-score fair value (arbitrage)
+- Pool slowly reverts `0.2%/tick` toward the attention-score fair value (trades persist ~25 min)
 
 ### Example price impact (pool depth ~$450K for MrBeast):
 - $50 buy → +0.02% price impact
@@ -47,7 +47,7 @@ The core pricing system uses a constant-product AMM per creator:
 6. Fundamental price = basePrice × attentionMultiplier × eventImpact
 7. AMM ratio = pool price / fundamental (>1 = buy pressure, <1 = sell pressure)
 8. rawPrice = fundamental × AMM ratio × momentum
-9. EMA smoothing (α=0.3), circuit breaker (±15%/tick), mean reversion (±3x range)
+9. EMA smoothing (α=0.6), circuit breaker (±15%/tick), mean reversion (±3x range)
 
 ## Project Structure
 ```
@@ -96,7 +96,8 @@ logs             — admin activity log
 Owner account: `xakky.plays@gmail.com` → automatically gets `owner` role on signup.
 
 ## Key Behaviors
-- **Price persistence**: prices saved to `creator_prices` every 30s; loaded on startup to prevent EMA drift
+- **Price persistence**: prices saved to `creator_prices` every 10s; loaded on startup before engine starts (prevents base-price flash)
+- **Social link auto-wiring**: user-added creators' social links (social_youtube, social_spotify, etc.) are auto-derived into `apiIds` for live data sync
 - **AMM pool state**: lives in priceEngine.js module scope (memory); reinitializes on server restart from persisted price
 - **Balance sync**: DB is authoritative; after every trade, frontend refreshes from DB
 - **Event decay**: active events lose 10% impact per tick (3s intervals)

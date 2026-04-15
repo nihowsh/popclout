@@ -5,6 +5,57 @@ import { syncAllData } from '../services/dataSync';
 import { executeTrade, fetchPortfolio, fetchTransactions } from '../services/database';
 import { useAuth } from '../hooks/useAuth';
 
+function extractYouTubeId(raw) {
+  if (!raw) return '';
+  let val = raw.trim();
+  if (val.startsWith('UC') && val.length >= 20) return val;
+  val = val.replace(/^https?:\/\/(www\.)?youtube\.com\//, '');
+  if (val.startsWith('channel/')) {
+    const chId = val.replace('channel/', '').split('/')[0].split('?')[0];
+    if (chId.startsWith('UC')) return chId;
+    return '';
+  }
+  if (val.startsWith('c/') || val.startsWith('user/')) {
+    return '';
+  }
+  val = val.replace(/^@/, '').split('/')[0].split('?')[0];
+  if (!val) return '';
+  return `@${val}`;
+}
+
+function extractHandle(url, domain) {
+  if (!url) return '';
+  let h = url.trim();
+  const patterns = [
+    new RegExp(`^https?://(www\\.)?${domain}/`),
+    new RegExp(`^https?://(open\\.)?${domain}/artist/`),
+  ];
+  for (const p of patterns) h = h.replace(p, '');
+  h = h.replace(/^@/, '').split('/')[0].split('?')[0];
+  return h;
+}
+
+function deriveApiIds(creator) {
+  const apiIds = { ...(creator.apiIds || {}) };
+  if (!apiIds.youtube && creator.social_youtube) {
+    const ytId = extractYouTubeId(creator.social_youtube);
+    if (ytId) apiIds.youtube = ytId;
+  }
+  if (!apiIds.spotify && creator.social_spotify) {
+    apiIds.spotify = extractHandle(creator.social_spotify, 'spotify\\.com') || creator.social_spotify.trim();
+  }
+  if (!apiIds.tiktok && creator.social_tiktok) {
+    apiIds.tiktok = extractHandle(creator.social_tiktok, 'tiktok\\.com');
+  }
+  if (!apiIds.twitch && creator.social_twitch) {
+    apiIds.twitch = extractHandle(creator.social_twitch, 'twitch\\.tv');
+  }
+  if (!apiIds.instagram && creator.social_instagram) {
+    apiIds.instagram = extractHandle(creator.social_instagram, 'instagram\\.com');
+  }
+  return apiIds;
+}
+
 // Compute average engagement rate from platforms object
 function avgEngagement(platforms) {
   const rates = Object.values(platforms || {})
@@ -87,18 +138,21 @@ function reducer(state, action) {
 
       // Add any DB-only creators (added via admin, not in seed data)
       for (const [, db] of dbMap) {
-        merged.push(initCreator({
+        const rawApiIds = typeof db.api_ids === 'string' ? JSON.parse(db.api_ids || '{}') : (db.api_ids || {});
+        const creatorObj = {
           ...db,
           basePrice: db.base_price ? parseFloat(db.base_price) : 10,
           assetType: db.asset_type || 'creator',
           bannerUrl: db.banner || null,
           platforms: typeof db.platforms === 'string' ? JSON.parse(db.platforms || '{}') : (db.platforms || {}),
-          apiIds: typeof db.api_ids === 'string' ? JSON.parse(db.api_ids || '{}') : (db.api_ids || {}),
+          apiIds: rawApiIds,
           sparkline: [db.base_price ? parseFloat(db.base_price) : 10],
           activeEvents: [],
           growthRate: db.growth_rate ? parseFloat(db.growth_rate) : 0.01,
           verified: db.verified ?? true,
-        }));
+        };
+        creatorObj.apiIds = deriveApiIds(creatorObj);
+        merged.push(initCreator(creatorObj));
       }
 
       return { ...state, creators: merged };
@@ -223,7 +277,7 @@ function reducer(state, action) {
           ...c,
           price: saved,
           prevPrice: saved,
-          priceHistory: [...(c.priceHistory || [c.basePrice]).slice(-18), saved],
+          priceHistory: [...(c.priceHistory || [c.basePrice]).slice(-59), saved],
         };
       });
       return { ...state, creators };
@@ -239,7 +293,7 @@ function reducer(state, action) {
       const creators = updatedCreators.map((c) => ({
         ...c,
         prevPrice: state.creators.find((sc) => sc.id === c.id)?.price || c.price,
-        priceHistory: [...(state.creators.find((sc) => sc.id === c.id)?.priceHistory || []).slice(-19), c.price],
+        priceHistory: [...(state.creators.find((sc) => sc.id === c.id)?.priceHistory || []).slice(-59), c.price],
       }));
 
       return { ...state, creators, demandData: updatedDemandData };
@@ -275,7 +329,7 @@ function reducer(state, action) {
     case 'ADD_CREATOR': {
       const exists = state.creators.find(c => c.id === action.creator.id);
       if (exists) return state;
-      const newCreator = initCreator({
+      const creatorData = {
         ...action.creator,
         basePrice: action.creator.basePrice || action.creator.base_price || 10,
         assetType: action.creator.assetType || action.creator.asset_type || 'creator',
@@ -285,7 +339,9 @@ function reducer(state, action) {
         activeEvents: [],
         growthRate: action.creator.growth_rate || 0.01,
         verified: true,
-      });
+      };
+      creatorData.apiIds = deriveApiIds(creatorData);
+      const newCreator = initCreator(creatorData);
       return { ...state, creators: [...state.creators, newCreator] };
     }
 

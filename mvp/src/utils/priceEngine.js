@@ -41,7 +41,7 @@ const DEMAND_DECAY = 0.95;
 export const AMM_FEE = 0.003;               // 0.3% swap fee (matches Uniswap v2)
 const AMM_POOL_BASE = 8_000;               // Minimum pool depth ($8K virtual liquidity)
 const AMM_POOL_SCALE = 492_000;            // Up to +$492K for billion-follower creators
-const AMM_REVERSION_RATE = 0.012;          // Pool reverts 1.2% toward fundamental per tick
+const AMM_REVERSION_RATE = 0.002;          // Pool reverts 0.2% toward fundamental per tick (trades persist ~25 min)
 
 const VOLATILITY_EMA_ALPHA = 0.1;
 const DEFAULT_VOLATILITY = 0.01;
@@ -50,7 +50,7 @@ const MAX_MOMENTUM_IMPACT = 0.04;
 const MOMENTUM_DECAY = 0.90;
 const MOMENTUM_SENSITIVITY = 0.35;
 
-const PRICE_MEMORY_ALPHA = 0.3;
+const PRICE_MEMORY_ALPHA = 0.6;
 
 const LIQUIDITY_POOL_FACTOR = 0.1;
 const ORDER_BOOK_LEVELS = 10;
