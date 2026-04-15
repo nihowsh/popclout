@@ -15,53 +15,166 @@ function CreatorImg({ src, alt, className, fallbackName }) {
   return <img src={src} alt={alt} className={className} onError={() => setErr(true)} />;
 }
 
-function PriceChart({ data, width = 600, height = 200 }) {
-  if (!data || data.length < 2) return null;
-  const min = Math.min(...data) * 0.95;
-  const max = Math.max(...data) * 1.05;
+function PriceChart({ data, width = 600, height = 240, creator }) {
+  const [hoverIdx, setHoverIdx] = useState(null);
+  const [svgRef, setSvgRef] = useState(null);
+
+  if (!data || data.length < 2) {
+    return (
+      <div className="w-full h-48 md:h-72 flex items-center justify-center text-on-surface-variant text-sm">
+        Collecting price data...
+      </div>
+    );
+  }
+
+  const padTop = 28;
+  const padBottom = 24;
+  const padLeft = 52;
+  const padRight = 12;
+  const chartW = width - padLeft - padRight;
+  const chartH = height - padTop - padBottom;
+
+  const min = Math.min(...data) * 0.995;
+  const max = Math.max(...data) * 1.005;
   const range = max - min || 1;
 
-  const points = data.map((v, i) => {
-    const x = (i / (data.length - 1)) * width;
-    const y = height - ((v - min) / range) * height;
-    return `${x},${y}`;
-  });
+  const coords = data.map((v, i) => ({
+    x: padLeft + (i / (data.length - 1)) * chartW,
+    y: padTop + chartH - ((v - min) / range) * chartH,
+    value: v,
+  }));
 
   const isUp = data[data.length - 1] >= data[0];
   const color = isUp ? '#c5fe00' : '#ff6e84';
-  const areaPoints = `0,${height} ${points.join(' ')} ${width},${height}`;
+  const linePoints = coords.map(c => `${c.x},${c.y}`).join(' ');
+  const areaPoints = `${padLeft},${padTop + chartH} ${linePoints} ${padLeft + chartW},${padTop + chartH}`;
+
+  const priceLevels = 5;
+  const gridLines = Array.from({ length: priceLevels }, (_, i) => {
+    const pct = i / (priceLevels - 1);
+    const val = max - pct * range;
+    const y = padTop + pct * chartH;
+    return { y, val };
+  });
+
+  const changeFromStart = data.length > 1 ? ((data[data.length - 1] - data[0]) / data[0] * 100) : 0;
+  const hi = Math.max(...data);
+  const lo = Math.min(...data);
+
+  const handleMouseMove = (e) => {
+    if (!svgRef) return;
+    const rect = svgRef.getBoundingClientRect();
+    const mouseX = ((e.clientX - rect.left) / rect.width) * width;
+    const relX = mouseX - padLeft;
+    if (relX < 0 || relX > chartW) { setHoverIdx(null); return; }
+    const idx = Math.round((relX / chartW) * (data.length - 1));
+    setHoverIdx(Math.max(0, Math.min(data.length - 1, idx)));
+  };
+
+  const hoverPoint = hoverIdx !== null ? coords[hoverIdx] : null;
+  const hoverChange = hoverIdx !== null && hoverIdx > 0
+    ? ((data[hoverIdx] - data[hoverIdx - 1]) / data[hoverIdx - 1] * 100)
+    : 0;
 
   return (
-    <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-48 md:h-64">
-      <defs>
-        <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={color} stopOpacity="0.3" />
-          <stop offset="100%" stopColor={color} stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      {/* Grid lines */}
-      {[0.25, 0.5, 0.75].map((pct) => (
-        <line key={pct} x1="0" y1={height * pct} x2={width} y2={height * pct} stroke="white" strokeOpacity="0.05" />
-      ))}
-      <polygon points={areaPoints} fill="url(#chartGrad)" />
-      <polyline
-        points={points.join(' ')}
-        fill="none"
-        stroke={color}
-        strokeWidth="3"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      {data.length > 0 && (
+    <div className="relative">
+      <div className="flex items-center justify-between mb-3 px-1">
+        <div className="flex items-center gap-4">
+          <div>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">High</span>
+            <span className="ml-1 text-xs font-headline font-bold text-tertiary-fixed">${hi.toFixed(2)}</span>
+          </div>
+          <div>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Low</span>
+            <span className="ml-1 text-xs font-headline font-bold text-error">${lo.toFixed(2)}</span>
+          </div>
+          <div>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Change</span>
+            <span className={`ml-1 text-xs font-headline font-bold ${changeFromStart >= 0 ? 'text-tertiary-fixed' : 'text-error'}`}>
+              {changeFromStart >= 0 ? '+' : ''}{changeFromStart.toFixed(2)}%
+            </span>
+          </div>
+        </div>
+        <span className="text-[10px] font-bold text-on-surface-variant opacity-50">{data.length} ticks</span>
+      </div>
+
+      <svg
+        ref={setSvgRef}
+        viewBox={`0 0 ${width} ${height}`}
+        className="w-full h-56 md:h-72 cursor-crosshair"
+        onMouseMove={handleMouseMove}
+        onMouseLeave={() => setHoverIdx(null)}
+        onTouchMove={(e) => {
+          const touch = e.touches[0];
+          handleMouseMove({ clientX: touch.clientX, clientY: touch.clientY });
+        }}
+        onTouchEnd={() => setHoverIdx(null)}
+      >
+        <defs>
+          <linearGradient id="chartGradInteractive" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor={color} stopOpacity="0.25" />
+            <stop offset="80%" stopColor={color} stopOpacity="0.02" />
+            <stop offset="100%" stopColor={color} stopOpacity="0" />
+          </linearGradient>
+        </defs>
+
+        {gridLines.map((g, i) => (
+          <g key={i}>
+            <line x1={padLeft} y1={g.y} x2={padLeft + chartW} y2={g.y} stroke="white" strokeOpacity="0.06" strokeDasharray={i === 0 || i === priceLevels - 1 ? 'none' : '4 4'} />
+            <text x={padLeft - 6} y={g.y + 4} textAnchor="end" fill="white" fillOpacity="0.35" fontSize="10" fontFamily="monospace">
+              ${g.val.toFixed(2)}
+            </text>
+          </g>
+        ))}
+
+        <polygon points={areaPoints} fill="url(#chartGradInteractive)" />
+
+        <polyline
+          points={linePoints}
+          fill="none"
+          stroke={color}
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+
         <circle
-          cx={width}
-          cy={height - ((data[data.length - 1] - min) / range) * height}
-          r="5"
+          cx={coords[coords.length - 1].x}
+          cy={coords[coords.length - 1].y}
+          r="4"
           fill={color}
           className="animate-pulse"
         />
-      )}
-    </svg>
+
+        {hoverPoint && (
+          <g>
+            <line x1={hoverPoint.x} y1={padTop} x2={hoverPoint.x} y2={padTop + chartH} stroke="white" strokeOpacity="0.2" strokeDasharray="3 3" />
+            <line x1={padLeft} y1={hoverPoint.y} x2={padLeft + chartW} y2={hoverPoint.y} stroke={color} strokeOpacity="0.3" strokeDasharray="3 3" />
+            <circle cx={hoverPoint.x} cy={hoverPoint.y} r="6" fill="black" stroke={color} strokeWidth="2" />
+            <rect
+              x={Math.min(hoverPoint.x - 45, padLeft + chartW - 95)}
+              y={Math.max(hoverPoint.y - 40, padTop)}
+              width="90" height="32" rx="6"
+              fill="#1a1a2e" stroke={color} strokeOpacity="0.5" strokeWidth="1"
+            />
+            <text
+              x={Math.min(hoverPoint.x, padLeft + chartW - 50)}
+              y={Math.max(hoverPoint.y - 20, padTop + 16)}
+              textAnchor="middle" fill="white" fontSize="12" fontWeight="bold" fontFamily="monospace"
+            >
+              ${hoverPoint.value.toFixed(2)}
+            </text>
+            <text
+              x={Math.min(hoverPoint.x, padLeft + chartW - 50)}
+              y={Math.max(hoverPoint.y - 10, padTop + 26)}
+              textAnchor="middle" fill={hoverChange >= 0 ? '#c5fe00' : '#ff6e84'} fontSize="9" fontWeight="bold"
+            >
+              {hoverChange >= 0 ? '+' : ''}{hoverChange.toFixed(2)}%
+            </text>
+          </g>
+        )}
+      </svg>
+    </div>
   );
 }
 
@@ -444,7 +557,12 @@ export default function CreatorProfile() {
               </div>
               <span className="text-on-surface-variant text-xs font-bold uppercase tracking-tighter">Live Market Data</span>
             </div>
-            <PriceChart data={creator.priceHistory || creator.sparkline} />
+            <PriceChart data={(() => {
+              const fullData = creator.priceHistory || creator.sparkline || [];
+              if (chartRange === '1H') return fullData.slice(-1200);
+              if (chartRange === '1D') return fullData;
+              return fullData;
+            })()} creator={creator} />
           </div>
 
           {/* Creator Stats Bento — exact from prototype */}

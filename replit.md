@@ -113,6 +113,9 @@ All creators come exclusively from the PostgreSQL `creators` table. No hardcoded
 - New creators added via admin panel or `/api/creators` POST endpoint
 
 ## Key Behaviors
+- **No manual pricing**: base_price is always auto-calculated from social followers via `computeBasePrice()`. No price fields in submit/admin forms.
+- **Price stability**: Circuit breaker at 8% max per tick, EMA smoothing (α=0.35), no random noise — prices only move from real data syncs, trades, or events.
+- **Data sync**: Every 10 minutes, fetches live data from YouTube, Spotify, Twitch, TikTok, SportsDB. Price engine ticks every 3 seconds.
 - **Price persistence**: prices saved to `creator_prices` every 10s; loaded on startup before engine starts (prevents base-price flash)
 - **Social link auto-wiring**: user-added creators' social links (social_youtube, social_spotify, etc.) are auto-derived into `apiIds` for live data sync
 - **AMM pool state**: lives in priceEngine.js module scope (memory); reinitializes on server restart from persisted price

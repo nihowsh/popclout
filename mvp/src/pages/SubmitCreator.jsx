@@ -14,7 +14,6 @@ export default function SubmitCreator() {
     asset_type: 'creator',
     category: 'Entertainment',
     description: '',
-    base_price: '10',
     avatar: '',
     social_youtube: '',
     social_instagram: '',
@@ -29,6 +28,7 @@ export default function SubmitCreator() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!user) { setError('You need to log in before submitting a creator. Please sign in and try again.'); return; }
     if (!form.name.trim()) { setError('Creator name is required'); return; }
     if (!form.reason.trim()) { setError('Please explain why this creator should be listed'); return; }
 
@@ -42,7 +42,6 @@ export default function SubmitCreator() {
         asset_type: form.asset_type,
         category: form.category,
         description: form.description.trim(),
-        base_price: parseFloat(form.base_price) || 10,
         avatar: form.avatar.trim() || null,
         social_youtube: form.social_youtube.trim() || null,
         social_instagram: form.social_instagram.trim() || null,
@@ -53,7 +52,12 @@ export default function SubmitCreator() {
       });
       setSubmitted(true);
     } catch (err) {
-      setError(err.message);
+      const msg = err.message;
+      if (msg === 'Unauthorized' || msg.includes('expired token') || msg.includes('Invalid or expired')) {
+        setError('Your session has expired. Please log out, log back in, and try again.');
+      } else {
+        setError(msg);
+      }
     } finally {
       setSaving(false);
     }
@@ -70,7 +74,7 @@ export default function SubmitCreator() {
           </p>
           <div className="flex gap-3 justify-center">
             <button
-              onClick={() => { setSubmitted(false); setForm({ name: '', handle: '', asset_type: 'creator', category: 'Entertainment', description: '', base_price: '10', avatar: '', social_youtube: '', social_instagram: '', social_tiktok: '', social_twitch: '', social_spotify: '', reason: '' }); }}
+              onClick={() => { setSubmitted(false); setForm({ name: '', handle: '', asset_type: 'creator', category: 'Entertainment', description: '', avatar: '', social_youtube: '', social_instagram: '', social_tiktok: '', social_twitch: '', social_spotify: '', reason: '' }); }}
               className="px-6 py-3 bg-surface-container-high rounded-full font-bold text-sm hover:bg-surface-container-highest transition-colors"
             >
               Submit Another
@@ -132,17 +136,12 @@ export default function SubmitCreator() {
                 {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
               </select>
             </div>
-            <div>
+            <div className="md:col-span-2">
               <label className="block text-xs font-bold uppercase text-on-surface-variant tracking-wider mb-1">Profile Image URL</label>
               <input type="text" value={form.avatar} onChange={e => setForm({...form, avatar: e.target.value})}
                 className="w-full bg-surface-container-high border border-outline-variant/20 rounded-lg px-4 py-3 text-sm focus:border-primary focus:outline-none"
                 placeholder="https://..." />
-            </div>
-            <div>
-              <label className="block text-xs font-bold uppercase text-on-surface-variant tracking-wider mb-1">Suggested Price</label>
-              <input type="number" step="0.01" min="1" value={form.base_price} onChange={e => setForm({...form, base_price: e.target.value})}
-                className="w-full bg-surface-container-high border border-outline-variant/20 rounded-lg px-4 py-3 text-sm focus:border-primary focus:outline-none"
-                placeholder="10.00" />
+              <p className="text-xs text-on-surface-variant mt-1 opacity-60">Initial price is automatically calculated from social media followers</p>
             </div>
           </div>
           <div className="mt-4">

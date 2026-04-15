@@ -72,7 +72,7 @@ export default function AdminPanel() {
         asset_type: form.asset_type,
         category: form.category,
         description: form.description.trim(),
-        base_price: parseFloat(form.base_price) || 10,
+        base_price: 0,
         avatar: form.avatar.trim() || `https://unavatar.io/instagram/${id}`,
         banner: form.banner.trim() || null,
         banner_gradient: form.banner_gradient,
@@ -189,10 +189,8 @@ export default function AdminPanel() {
 
   const handleSaveSubEdit = async () => {
     try {
-      const updated = await updateSubmission(editingSubId, {
-        ...editSubForm,
-        base_price: parseFloat(editSubForm.base_price) || 10,
-      });
+      const { base_price: _bp, ...editFields } = editSubForm;
+      const updated = await updateSubmission(editingSubId, editFields);
       setSubmissions(submissions.map(s => s.id === editingSubId ? { ...s, ...updated } : s));
       setEditingSubId(null);
       showMessage('Submission updated');
@@ -213,7 +211,7 @@ export default function AdminPanel() {
           asset_type: submission.asset_type || 'creator',
           category: submission.category || 'Entertainment',
           description: submission.description || '',
-          base_price: parseFloat(submission.base_price) || 10,
+          base_price: 0,
           avatar: submission.avatar || `https://unavatar.io/${submission.name.toLowerCase().replace(/\s+/g, '')}`,
           social_youtube: submission.social_youtube || null,
           social_instagram: submission.social_instagram || null,
@@ -386,10 +384,10 @@ export default function AdminPanel() {
                 )}
               </div>
               <div>
-                <label className="block text-xs font-bold uppercase text-on-surface-variant tracking-wider mb-1">Base Price</label>
-                <input type="number" step="0.01" min="1" value={form.base_price} onChange={e => setForm({...form, base_price: e.target.value})}
-                  className="w-full bg-surface-container-high border border-outline-variant/20 rounded-lg px-4 py-3 text-sm focus:border-primary focus:outline-none"
-                  placeholder="10.00" />
+                <label className="block text-xs font-bold uppercase text-on-surface-variant tracking-wider mb-1">Initial Price</label>
+                <div className="w-full bg-surface-container-high border border-outline-variant/20 rounded-lg px-4 py-3 text-sm text-on-surface-variant">
+                  Auto-calculated from social followers
+                </div>
               </div>
               <div>
                 <label className="block text-xs font-bold uppercase text-on-surface-variant tracking-wider mb-1">Profile Image URL</label>
@@ -586,8 +584,8 @@ export default function AdminPanel() {
                           </select>
                         </div>
                         <div>
-                          <label className="block text-[10px] font-bold uppercase text-on-surface-variant tracking-wider mb-1">Base Price (min ₹10)</label>
-                          <input type="number" min="10" step="0.01" value={esf.base_price} onChange={e => setEditSubForm({...esf, base_price: e.target.value})} className={inputCls} placeholder="10.00" />
+                          <label className="block text-[10px] font-bold uppercase text-on-surface-variant tracking-wider mb-1">Initial Price</label>
+                          <div className={inputCls + ' text-on-surface-variant opacity-60'}>Auto-calculated from followers</div>
                         </div>
                       </div>
                       <div>

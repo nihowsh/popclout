@@ -311,13 +311,16 @@ function reducer(state, action) {
     case 'ADD_CREATOR': {
       const exists = state.creators.find(c => c.id === action.creator.id);
       if (exists) return state;
+      const rawBp = parseFloat(action.creator.basePrice || action.creator.base_price) || 0;
+      const totalF = parseInt(action.creator.total_followers || action.creator.totalFollowers, 10) || 0;
+      const computedBp = rawBp > 0 ? rawBp : computeBasePrice(totalF);
       const creatorData = {
         ...action.creator,
-        basePrice: action.creator.basePrice || action.creator.base_price || 10,
+        basePrice: computedBp,
         assetType: action.creator.assetType || action.creator.asset_type || 'creator',
         platforms: typeof action.creator.platforms === 'string' ? JSON.parse(action.creator.platforms || '{}') : (action.creator.platforms || {}),
         apiIds: typeof action.creator.api_ids === 'string' ? JSON.parse(action.creator.api_ids || '{}') : (action.creator.api_ids || {}),
-        sparkline: [action.creator.basePrice || action.creator.base_price || 10],
+        sparkline: [computedBp],
         activeEvents: [],
         growthRate: action.creator.growth_rate || 0.01,
         verified: true,
