@@ -69,7 +69,7 @@ router.post('/', requireAdmin, async (req, res) => {
 
   const derived = deriveApiIds({ social_youtube, social_instagram, social_tiktok, social_twitch, social_spotify });
   const existingApiIds = typeof api_ids === 'object' ? api_ids : JSON.parse(api_ids || '{}');
-  const mergedApiIds = { ...derived, ...existingApiIds };
+  const mergedApiIds = { ...existingApiIds, ...derived };
 
   try {
     await db.query(
@@ -157,7 +157,7 @@ function sanitizePlatforms(raw) {
   return Object.keys(clean).length > 0 ? clean : null;
 }
 
-router.post('/sync-platforms', requireAuth, async (req, res) => {
+router.post('/sync-platforms', requireAdmin, async (req, res) => {
   const updates = req.body;
   if (!Array.isArray(updates) || updates.length > 100) {
     return res.status(400).json({ error: 'Expected array of {id, platforms, total_followers}, max 100' });
