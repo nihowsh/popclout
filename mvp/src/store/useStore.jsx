@@ -146,16 +146,17 @@ function reducer(state, action) {
         return updated;
       });
 
-      // Add any DB-only creators (added via admin, not in seed data)
       for (const [, db] of dbMap) {
         const rawApiIds = typeof db.api_ids === 'string' ? JSON.parse(db.api_ids || '{}') : (db.api_ids || {});
+        const parsedPlatforms = typeof db.platforms === 'string' ? JSON.parse(db.platforms || '{}') : (db.platforms || {});
         const creatorObj = {
           ...db,
           basePrice: db.base_price ? parseFloat(db.base_price) : 10,
           assetType: db.asset_type || 'creator',
           bannerUrl: db.banner || null,
-          platforms: typeof db.platforms === 'string' ? JSON.parse(db.platforms || '{}') : (db.platforms || {}),
+          platforms: parsedPlatforms,
           apiIds: rawApiIds,
+          totalFollowers: Object.values(parsedPlatforms).reduce((sum, p) => sum + (p?.followers || 0), 0) || parseInt(db.total_followers, 10) || 0,
           sparkline: [db.base_price ? parseFloat(db.base_price) : 10],
           activeEvents: [],
           growthRate: db.growth_rate ? parseFloat(db.growth_rate) : 0.01,

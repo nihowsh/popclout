@@ -95,6 +95,14 @@ logs             — admin activity log
 ```
 Owner account: `xakky.plays@gmail.com` → automatically gets `owner` role on signup.
 
+## API Data Sources (Configured)
+- **YouTube**: Direct googleapis.com calls (`VITE_YOUTUBE_API_KEY`). Returns subscribers, views, engagement.
+- **Spotify**: Token via server proxy (`/api/spotify/token`, `/spotify-api/`). Uses `SPOTIFY_CLIENT_ID/SECRET`. Note: basic Spotify developer access returns limited artist data (no followers/popularity) — albums and search work.
+- **Twitch**: Server proxy (`/twitch-api/`). Uses `TWITCH_CLIENT_ID/SECRET`. Returns live status, viewer counts.
+- **TikTok**: Free tikwm.com API (no key needed). Returns followers, likes, video data.
+- **Instagram**: No free public API — returns null by design.
+- **Sports**: TheSportsDB (free, key='3') for team data; balldontlie.io for NBA player stats.
+
 ## Key Behaviors
 - **Price persistence**: prices saved to `creator_prices` every 10s; loaded on startup before engine starts (prevents base-price flash)
 - **Social link auto-wiring**: user-added creators' social links (social_youtube, social_spotify, etc.) are auto-derived into `apiIds` for live data sync
@@ -102,3 +110,5 @@ Owner account: `xakky.plays@gmail.com` → automatically gets `owner` role on si
 - **Balance sync**: DB is authoritative; after every trade, frontend refreshes from DB
 - **Event decay**: active events lose 10% impact per tick (3s intervals)
 - **No random noise**: prices only move from real data, trades, or detected events
+- **Data sync**: Client-side, runs 2s after page load, repeats every 10 minutes. Syncs 7 sources in parallel.
+- **Spotify ID detection**: `fetchArtistData()` auto-detects 22-char Spotify IDs vs artist names, uses direct lookup or search accordingly.

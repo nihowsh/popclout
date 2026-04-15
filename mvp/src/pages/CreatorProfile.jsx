@@ -97,7 +97,12 @@ export default function CreatorProfile() {
   const holdingValue = holding ? holding.shares * creator.price : 0;
   const holdingInvested = holding ? holding.shares * holding.avgBuyPrice : 0;
   const holdingPnL = holding ? (creator.price - holding.avgBuyPrice) * holding.shares : 0;
-  const formatFollowers = (n) => n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1)}M` : `${(n / 1000).toFixed(0)}K`;
+  const formatFollowers = (n) => {
+    if (!n || isNaN(n) || n <= 0) return '—';
+    if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
+    if (n >= 1_000) return `${(n / 1000).toFixed(0)}K`;
+    return String(n);
+  };
 
   const handleBuy = () => {
     const val = parseFloat(amount);

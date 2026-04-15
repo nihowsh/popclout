@@ -52,23 +52,33 @@ async function getAccessToken() {
  *   - avgTrackPopularity: average popularity across top tracks
  *   - trendingTrackCount: how many tracks are above average popularity
  */
-export async function fetchArtistData(artistName) {
-  if (isFresh(cache[artistName])) return cache[artistName].data;
+export async function fetchArtistData(artistNameOrId) {
+  if (isFresh(cache[artistNameOrId])) return cache[artistNameOrId].data;
 
   const token = await getAccessToken();
   if (!token) return null;
 
   try {
-    // Step 1: Search for artist
-    const searchRes = await fetch(
-      `/spotify-api/v1/search?q=${encodeURIComponent(artistName)}&type=artist&limit=1`,
-      { headers: { Authorization: `Bearer ${token}` } }
-    );
+    let artist;
+    const isSpotifyId = /^[0-9a-zA-Z]{22}$/.test(artistNameOrId);
 
-    if (!searchRes.ok) return null;
-    const searchData = await searchRes.json();
-    const artist = searchData.artists?.items?.[0];
-    if (!artist) return null;
+    if (isSpotifyId) {
+      const res = await fetch(`/spotify-api/v1/artists/${artistNameOrId}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) return null;
+      artist = await res.json();
+      if (!artist?.id) return null;
+    } else {
+      const searchRes = await fetch(
+        `/spotify-api/v1/search?q=${encodeURIComponent(artistNameOrId)}&type=artist&limit=1`,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      if (!searchRes.ok) return null;
+      const searchData = await searchRes.json();
+      artist = searchData.artists?.items?.[0];
+      if (!artist) return null;
+    }
 
     const artistId = artist.id;
 
@@ -147,9 +157,7 @@ export async function fetchArtistData(artistName) {
       }
     }
 
-    // Content Performance Score (0-1)
-    // Factors: artist popularity, track trending %, new release recency, best track ratio
-    const popPerf = Math.min(artist.popularity / 90, 1); // 90 popularity = max score
+    const popPerf = Math.min((artist.popularity || avgTrackPopularity || 0) / 90, 1);
     const trendPerf = topTracks.length > 0 ? trendingTrackCount / topTracks.length : 0;
     const releasePerf = isNewRelease ? 1.0 : latestRelease ? Math.max(0, 1 - (latestRelease.daysAgo / 90)) : 0;
     const bestPerf = bestTrack ? Math.min(bestTrack.performanceRatio / 1.5, 1) : 0;
@@ -157,8 +165,8 @@ export async function fetchArtistData(artistName) {
     const contentPerformance = popPerf * 0.25 + trendPerf * 0.25 + releasePerf * 0.30 + bestPerf * 0.20;
 
     const entry = {
-      followers: artist.followers.total,
-      popularity: artist.popularity,
+      followers: artist.followers?.total || 0,
+      popularity: artist.popularity || 0,
       genres: artist.genres,
       spotifyId: artistId,
       image: artist.images?.[0]?.url,
@@ -172,7 +180,7 @@ export async function fetchArtistData(artistName) {
       contentPerformance,
     };
 
-    cache[artistName] = { data: entry, ts: Date.now() };
+    cache[artistNameOrId] = { data: entry, ts: Date.now() };
     return entry;
   } catch (err) {
     console.warn('[Spotify] fetch failed:', err.message);

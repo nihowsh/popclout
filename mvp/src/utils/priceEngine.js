@@ -345,8 +345,7 @@ export function computeAttentionScore(creator) {
     addScore('content', decayedContent);
   }
 
-  // Redistribute: normalize to account for missing platforms
-  const attentionScore = totalWeight > 0 ? weightedSum / totalWeight : 0.5;
+  const attentionScore = totalWeight > 0 ? weightedSum / totalWeight : 0.4;
 
   // Platform diversity bonus: +5% for each additional active platform beyond 2
   const activePlatformCount = Object.keys(platformScores).length;
@@ -817,12 +816,15 @@ export function calculatePrice(creator, allCreators, demandData, eventTypes) {
   const category = creator.category || '_default';
 
   // ── 1. ATTENTION SCORE (0-1) ─────────────────────────────────────────────
-  const attentionScore = computeAttentionScore(creator);
+  const hasPlatformData = creator.platforms && Object.keys(creator.platforms).some(k => {
+    const p = creator.platforms[k];
+    return p && (p.followers > 0 || p.engagement > 0 || p.viewCount > 0);
+  });
+  const attentionScore = hasPlatformData ? computeAttentionScore(creator) : 0.2;
 
   // ── 2. ATTENTION MOMENTUM ────────────────────────────────────────────────
   const { momentum: attMomentum, smoothedScore } = updateAttentionMomentum(creator.id, attentionScore);
-  // Momentum impact: scaled to ±5% of price
-  const momentumImpact = clamp(attMomentum * 50, -0.05, 0.05);
+  const momentumImpact = hasPlatformData ? clamp(attMomentum * 50, -0.05, 0.05) : 0;
 
   // ── 3. EVENT IMPACT (decaying) ───────────────────────────────────────────
   const { totalImpact: eventImpact } = calculateEventImpact(
