@@ -97,6 +97,40 @@ const schema = `
     current_price FLOAT NOT NULL,
     updated_at TIMESTAMPTZ DEFAULT NOW()
   );
+
+  CREATE TABLE IF NOT EXISTS follower_snapshots (
+    creator_id TEXT NOT NULL,
+    snapshot_date DATE NOT NULL,
+    total_followers BIGINT NOT NULL DEFAULT 0,
+    per_platform JSONB DEFAULT '{}',
+    PRIMARY KEY (creator_id, snapshot_date)
+  );
+
+  CREATE TABLE IF NOT EXISTS attention_snapshots (
+    creator_id TEXT NOT NULL,
+    snapshot_hour TIMESTAMPTZ NOT NULL,
+    per_platform JSONB DEFAULT '{}',
+    total_attention DOUBLE PRECISION DEFAULT 0,
+    PRIMARY KEY (creator_id, snapshot_hour)
+  );
+
+  CREATE TABLE IF NOT EXISTS events_log (
+    id TEXT PRIMARY KEY,
+    creator_id TEXT NOT NULL,
+    event_type TEXT NOT NULL,
+    weight DOUBLE PRECISION NOT NULL,
+    halflife_hours DOUBLE PRECISION NOT NULL,
+    source_key TEXT,
+    source TEXT DEFAULT 'auto',
+    label TEXT,
+    started_at TIMESTAMPTZ DEFAULT NOW(),
+    expires_at TIMESTAMPTZ
+  );
+
+  CREATE INDEX IF NOT EXISTS attention_snapshots_creator_hour_idx ON attention_snapshots (creator_id, snapshot_hour DESC);
+  CREATE INDEX IF NOT EXISTS follower_snapshots_creator_date_idx ON follower_snapshots (creator_id, snapshot_date DESC);
+  CREATE INDEX IF NOT EXISTS events_log_creator_started_idx ON events_log (creator_id, started_at DESC);
+  CREATE INDEX IF NOT EXISTS events_log_source_key_idx ON events_log (creator_id, source_key, started_at DESC);
 `;
 
 // Migrations: add columns that didn't exist in the original schema
@@ -115,6 +149,14 @@ const migrations = `
   ALTER TABLE creator_submissions ADD COLUMN IF NOT EXISTS social_twitch TEXT;
   ALTER TABLE creator_submissions ADD COLUMN IF NOT EXISTS social_spotify TEXT;
   ALTER TABLE creator_submissions ADD COLUMN IF NOT EXISTS base_price FLOAT DEFAULT 10;
+  ALTER TABLE creators ADD COLUMN IF NOT EXISTS archetype TEXT;
+  UPDATE creators SET archetype = CASE
+    WHEN asset_type = 'athlete' THEN 'sports_athlete'
+    WHEN category IN ('Music','Hip-Hop','Bollywood') THEN 'musician'
+    WHEN category IN ('Gaming/Streaming','Gaming') THEN 'streamer'
+    WHEN category IN ('Entertainment','Comedy','Comedy/Roast','Gaming/Entertainment') THEN 'youtuber'
+    ELSE 'generalist'
+  END WHERE archetype IS NULL;
 `;
 
 function extractYouTubeId(raw) {

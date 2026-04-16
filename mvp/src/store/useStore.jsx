@@ -1,5 +1,5 @@
 import { createContext, useContext, useReducer, useCallback, useRef, useEffect, useState } from 'react';
-import { CREATORS, EVENT_TYPES, ASSET_TYPES, computeBasePrice } from '../data/creators';
+import { CREATORS, EVENT_TYPES, ASSET_TYPES } from '../data/creators';
 import { updateCreatorPrices, getBuyPrice, getSellPrice, SPREAD, getDemandPressure, applyAMMTrade, resetEngineState } from '../utils/priceEngine';
 import { syncAllData } from '../services/dataSync';
 import { executeTrade, fetchPortfolio, fetchTransactions } from '../services/database';
@@ -65,17 +65,22 @@ function avgEngagement(platforms) {
   return (rates.reduce((s, r) => s + r, 0) / rates.length) / 100;
 }
 
-// Initialize a creator with computed fields
+// Initialize a creator with computed fields. Price starts at 0 — engine
+// will compute the real anchor from attention data on first tick.
 function initCreator(c) {
+  const seed = c.price || 0;
   return {
     ...c,
-    price: c.basePrice || c.base_price || 10,
-    prevPrice: c.basePrice || c.base_price || 10,
-    priceHistory: c.sparkline ? [...c.sparkline] : [c.basePrice || c.base_price || 10],
+    price: seed,
+    prevPrice: seed,
+    priceHistory: [seed],
+    priceHistoryTs: [Date.now()],
+    sessionChange: 0,
     change24h: 0,
     avgEngagementRate: avgEngagement(c.platforms),
     socialMultiplier: 1,
     demandMultiplier: 1,
+    activeEvents: c.activeEvents || [],
   };
 }
 
@@ -110,23 +115,15 @@ function reducer(state, action) {
         const rawApiIds = typeof db.api_ids === 'string' ? JSON.parse(db.api_ids || '{}') : (db.api_ids || {});
         const parsedPlatforms = typeof db.platforms === 'string' ? JSON.parse(db.platforms || '{}') : (db.platforms || {});
         const totalFollowers = Object.values(parsedPlatforms).reduce((sum, p) => sum + (p?.followers || 0), 0) || parseInt(db.total_followers, 10) || 0;
-        const dbBasePrice = parseFloat(db.base_price) || 0;
-        // Always use follower-derived price if we have meaningful data (>1000 followers).
-        // DB base_price is only trusted when followers are near-zero (new/unsync'd creator).
-        const basePrice = totalFollowers >= 1000
-          ? computeBasePrice(totalFollowers)
-          : (dbBasePrice > 0 ? dbBasePrice : 5);
         const creatorObj = {
           ...db,
-          basePrice,
           assetType: db.asset_type || 'creator',
+          archetype: db.archetype || null,
           bannerUrl: db.banner || null,
           bannerGradient: db.banner_gradient || null,
           platforms: parsedPlatforms,
           apiIds: rawApiIds,
           totalFollowers,
-          sparkline: [basePrice],
-          priceHistoryTs: [Date.now()],
           activeEvents: [],
           growthRate: db.growth_rate != null ? parseFloat(db.growth_rate) : 0.01,
           verified: db.verified ?? true,
@@ -279,12 +276,13 @@ function reducer(state, action) {
         const oldTs = oldCreator?.priceHistoryTs || [];
         const newHistory = [...oldHistory.slice(-299), c.price];
         const newTs = [...oldTs.slice(-299), now];
-        // change24h = % change from first recorded price in this session
-        const firstPrice = oldHistory.length > 0 ? oldHistory[0] : c.price;
-        const change24h = firstPrice > 0 ? ((c.price - firstPrice) / firstPrice) * 100 : 0;
+        // sessionChange = % from the first price seen this session ("since you opened the app")
+        const firstPrice = oldHistory.length > 0 && oldHistory[0] > 0 ? oldHistory[0] : c.price;
+        const sessionChange = firstPrice > 0 ? ((c.price - firstPrice) / firstPrice) * 100 : 0;
         return {
           ...c,
-          change24h,
+          sessionChange,
+          change24h: sessionChange,
           prevPrice: oldCreator?.price || c.price,
           priceHistory: newHistory,
           priceHistoryTs: newTs,
@@ -331,16 +329,12 @@ function reducer(state, action) {
     case 'ADD_CREATOR': {
       const exists = state.creators.find(c => c.id === action.creator.id);
       if (exists) return state;
-      const rawBp = parseFloat(action.creator.basePrice || action.creator.base_price) || 0;
-      const totalF = parseInt(action.creator.total_followers || action.creator.totalFollowers, 10) || 0;
-      const computedBp = rawBp > 0 ? rawBp : computeBasePrice(totalF);
       const creatorData = {
         ...action.creator,
-        basePrice: computedBp,
         assetType: action.creator.assetType || action.creator.asset_type || 'creator',
+        archetype: action.creator.archetype || null,
         platforms: typeof action.creator.platforms === 'string' ? JSON.parse(action.creator.platforms || '{}') : (action.creator.platforms || {}),
         apiIds: typeof action.creator.api_ids === 'string' ? JSON.parse(action.creator.api_ids || '{}') : (action.creator.api_ids || {}),
-        sparkline: [computedBp],
         activeEvents: [],
         growthRate: action.creator.growth_rate || 0.01,
         verified: true,
@@ -572,6 +566,42 @@ export function StoreProvider({ children }) {
           } catch (syncErr) {
             console.warn('[Store] Platform sync error:', syncErr.message);
           }
+
+          try {
+            const token = localStorage.getItem('pc_token');
+            if (token) {
+              const { computeAnchor } = await import('../utils/attention.js');
+              const hourMs = 3600 * 1000;
+              const snapshotHour = new Date(Math.floor(Date.now() / hourMs) * hourMs).toISOString();
+              const snapshots = updated
+                .filter(c => c.platforms && Object.keys(c.platforms).length > 0)
+                .map(c => {
+                  const ctx = {
+                    attentionSeries: c._attentionSeries || [],
+                    items: c._recentItems || [],
+                    hoursSinceLastPulse: c._hoursSinceLastPulse || 0,
+                    events: c.activeEvents || [],
+                  };
+                  const { totalAttention, breakdown, modifiers } = computeAnchor(c, ctx);
+                  return {
+                    creator_id: c.id,
+                    snapshot_hour: snapshotHour,
+                    total_attention: totalAttention,
+                    per_platform: breakdown,
+                    modifiers,
+                  };
+                });
+              if (snapshots.length > 0) {
+                await fetch('/api/creators/snapshots', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                  body: JSON.stringify(snapshots),
+                }).catch(() => {});
+              }
+            }
+          } catch (snapErr) {
+            console.warn('[Store] Snapshot persist error:', snapErr.message);
+          }
         }
       } catch (err) {
         console.warn('[Store] Data sync failed:', err);
@@ -580,7 +610,7 @@ export function StoreProvider({ children }) {
     };
 
     const initialTimeout = setTimeout(doSync, 2000);
-    const syncInterval = setInterval(doSync, 10 * 60 * 1000);
+    const syncInterval = setInterval(doSync, 15 * 60 * 1000);
 
     return () => {
       mounted = false;

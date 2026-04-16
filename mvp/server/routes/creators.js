@@ -63,7 +63,7 @@ router.get('/', async (req, res) => {
 router.post('/', requireAdmin, async (req, res) => {
   const { name, handle, asset_type, category, description, base_price, avatar, banner,
     banner_gradient, social_youtube, social_instagram, social_tiktok, social_twitch,
-    social_spotify, platforms, total_followers, api_ids, growth_rate, verified } = req.body;
+    social_spotify, platforms, total_followers, api_ids, growth_rate, verified, archetype } = req.body;
   if (!name) return res.status(400).json({ error: 'Name is required' });
   const id = req.body.id || uuid();
 
@@ -76,18 +76,18 @@ router.post('/', requireAdmin, async (req, res) => {
       `INSERT INTO creators
         (id, name, handle, asset_type, category, description, base_price, avatar, banner,
          banner_gradient, social_youtube, social_instagram, social_tiktok, social_twitch,
-         social_spotify, platforms, total_followers, api_ids, growth_rate, verified, created_by)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21)
+         social_spotify, platforms, total_followers, api_ids, growth_rate, verified, created_by, archetype)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22)
        ON CONFLICT (id) DO NOTHING`,
       [
         id, name, handle || null, asset_type || 'creator', category || null, description || null,
-        base_price || 10, avatar || null, banner || null, banner_gradient || null,
+        base_price || 0, avatar || null, banner || null, banner_gradient || null,
         social_youtube || null, social_instagram || null, social_tiktok || null,
         social_twitch || null, social_spotify || null,
         typeof platforms === 'object' ? JSON.stringify(platforms) : (platforms || '{}'),
         total_followers || 0,
         JSON.stringify(mergedApiIds),
-        growth_rate || 0.01, verified !== false ? 1 : 0, req.user.id,
+        growth_rate || 0.01, verified !== false ? 1 : 0, req.user.id, archetype || null,
       ]
     );
     const { rows } = await db.query('SELECT * FROM creators WHERE id = $1', [id]);
@@ -180,6 +180,111 @@ router.post('/sync-platforms', requireAdmin, async (req, res) => {
     console.error('[Creators] Sync platforms error:', err.message);
     res.status(500).json({ error: err.message });
   }
+});
+
+// ── Attention Snapshots ──────────────────────────────────────────────────────
+// POST /api/creators/snapshots — batch upsert hourly attention rollups
+router.post('/snapshots', requireAdmin, async (req, res) => {
+  const items = req.body;
+  if (!Array.isArray(items) || items.length > 1000) return res.status(400).json({ error: 'Expected array (max 1000)' });
+  try {
+    let n = 0;
+    for (const it of items) {
+      if (!it.creator_id || !it.snapshot_hour) continue;
+      const total = Math.max(0, Number(it.total_attention) || 0);
+      const per = it.per_platform && typeof it.per_platform === 'object' ? it.per_platform : {};
+      await db.query(
+        `INSERT INTO attention_snapshots (creator_id, snapshot_hour, per_platform, total_attention)
+         VALUES ($1, date_trunc('hour', $2::timestamptz), $3, $4)
+         ON CONFLICT (creator_id, snapshot_hour) DO UPDATE
+           SET per_platform = EXCLUDED.per_platform, total_attention = EXCLUDED.total_attention`,
+        [it.creator_id, it.snapshot_hour, JSON.stringify(per), total]
+      );
+      n++;
+    }
+    res.json({ inserted: n });
+  } catch (err) {
+    console.error('[Snapshots] error:', err.message);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// GET /api/creators/:id/snapshots/attention?hours=168
+router.get('/:id/snapshots/attention', async (req, res) => {
+  const hours = Math.min(parseInt(req.query.hours, 10) || 168, 720);
+  try {
+    const { rows } = await db.query(
+      `SELECT snapshot_hour, total_attention, per_platform
+       FROM attention_snapshots
+       WHERE creator_id = $1 AND snapshot_hour > NOW() - ($2 || ' hours')::interval
+       ORDER BY snapshot_hour ASC`,
+      [req.params.id, String(hours)]
+    );
+    res.json(rows);
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+// ── Events Log ───────────────────────────────────────────────────────────────
+// GET /api/creators/:id/events — active events (not yet expired)
+router.get('/:id/events', async (req, res) => {
+  try {
+    const { rows } = await db.query(
+      `SELECT id, event_type, weight, halflife_hours, source_key, source, label, started_at, expires_at
+       FROM events_log
+       WHERE creator_id = $1
+         AND (expires_at IS NULL OR expires_at > NOW())
+         AND started_at > NOW() - INTERVAL '14 days'
+       ORDER BY started_at DESC LIMIT 50`,
+      [req.params.id]
+    );
+    res.json(rows);
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+// POST /api/creators/:id/events — admin event injection (or auto, with source_key dedup)
+router.post('/:id/events', requireAdmin, async (req, res) => {
+  const { event_type, weight, halflife_hours, source_key, source, label, expires_in_hours } = req.body;
+  if (!event_type) return res.status(400).json({ error: 'event_type required' });
+  const w = Number(weight); const hl = Number(halflife_hours);
+  if (!Number.isFinite(w) || !Number.isFinite(hl) || hl <= 0) return res.status(400).json({ error: 'invalid weight/halflife' });
+  try {
+    // Per-source dedup: if same source_key fired in last 7 days for this creator, skip
+    if (source_key && source !== 'admin') {
+      const { rows: existing } = await db.query(
+        `SELECT id FROM events_log
+         WHERE creator_id = $1 AND source_key = $2 AND started_at > NOW() - INTERVAL '7 days'`,
+        [req.params.id, source_key]
+      );
+      if (existing.length > 0) return res.json({ deduped: true, existingId: existing[0].id });
+    }
+    // Cap concurrent auto events at 2
+    if (source !== 'admin') {
+      const { rows: act } = await db.query(
+        `SELECT COUNT(*)::int AS n FROM events_log
+         WHERE creator_id = $1 AND source = 'auto'
+           AND (expires_at IS NULL OR expires_at > NOW())
+           AND started_at > NOW() - INTERVAL '7 days'`,
+        [req.params.id]
+      );
+      if ((act[0]?.n || 0) >= 2) return res.json({ skipped: 'max_concurrent_auto' });
+    }
+    const id = uuid();
+    const expiresAt = expires_in_hours ? new Date(Date.now() + expires_in_hours * 3600000) : null;
+    await db.query(
+      `INSERT INTO events_log (id, creator_id, event_type, weight, halflife_hours, source_key, source, label, expires_at)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
+      [id, req.params.id, event_type, w, hl, source_key || null, source || 'admin', label || null, expiresAt]
+    );
+    res.json({ id, event_type, weight: w, halflife_hours: hl });
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+// DELETE /api/creators/:id/events/:eventId
+router.delete('/:id/events/:eventId', requireAdmin, async (req, res) => {
+  try {
+    await db.query(`DELETE FROM events_log WHERE id = $1 AND creator_id = $2`, [req.params.eventId, req.params.id]);
+    res.json({ success: true });
+  } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
 export default router;

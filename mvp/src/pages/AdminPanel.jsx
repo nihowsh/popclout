@@ -6,11 +6,13 @@ import { addCreator, updateCreator, deleteCreator, fetchAllUsers, setUserRole, i
 
 const ASSET_TYPES = ['creator', 'artist', 'actor', 'athlete'];
 const CATEGORIES = ['Entertainment', 'Comedy', 'Comedy/Roast', 'Gaming', 'Gaming/Streaming', 'Gaming/Entertainment', 'Music', 'Bollywood', 'Hollywood', 'Cricket', 'Football', 'Basketball'];
+const ARCHETYPES = ['musician', 'streamer', 'youtuber', 'sports_athlete', 'sports_team', 'generalist'];
 
 const emptyForm = {
   name: '',
   handle: '',
   asset_type: 'creator',
+  archetype: 'youtuber',
   category: 'Entertainment',
   description: '',
   base_price: '10',
@@ -70,6 +72,7 @@ export default function AdminPanel() {
         name: form.name.trim(),
         handle: form.handle.trim() || `@${id}`,
         asset_type: form.asset_type,
+        archetype: form.archetype,
         category: form.category,
         description: form.description.trim(),
         base_price: 0,
@@ -114,6 +117,7 @@ export default function AdminPanel() {
       name: creator.name || '',
       handle: creator.handle || '',
       asset_type: creator.assetType || creator.asset_type || 'creator',
+      archetype: creator.archetype || 'youtuber',
       category: creator.category || 'Entertainment',
       description: creator.description || '',
       base_price: String(creator.basePrice || creator.base_price || 10),
@@ -346,6 +350,14 @@ export default function AdminPanel() {
                     </button>
                   </div>
                 )}
+              </div>
+              <div>
+                <label className="block text-xs font-bold uppercase text-on-surface-variant tracking-wider mb-1">Archetype *</label>
+                <select value={form.archetype} onChange={e => setForm({...form, archetype: e.target.value})}
+                  className="w-full bg-surface-container-high border border-outline-variant/20 rounded-lg px-4 py-3 text-sm focus:border-primary focus:outline-none">
+                  {ARCHETYPES.map(a => <option key={a} value={a}>{a.replace('_', ' ')}</option>)}
+                </select>
+                <p className="text-[10px] text-on-surface-variant mt-1">Drives platform weighting & decay halflife in the pricing engine.</p>
               </div>
               <div>
                 <label className="block text-xs font-bold uppercase text-on-surface-variant tracking-wider mb-1">Category</label>
